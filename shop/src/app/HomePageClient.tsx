@@ -124,7 +124,7 @@ export default function HomePageClient() {
         </p>
         <div className="flex flex-wrap gap-3 pt-1 text-xs sm:text-sm font-semibold">
           <Link href="/brands" className="px-3.5 py-2 rounded-xl bg-gray-50 hover:bg-emerald-50 text-gray-800 hover:text-primary transition-colors">
-            مشاهده برندهای معتبر (آندره، کاله، ۲۰۲ و سروش)
+            مشاهده برندهای معتبر (تهران کارو، سروش، الکا، رهنمود و تبسم)
           </Link>
           <Link href="/wholesale" className="px-3.5 py-2 rounded-xl bg-gray-50 hover:bg-emerald-50 text-gray-800 hover:text-primary transition-colors">
             خرید عمده سوسیس و کالباس و مواد اولیه فست‌فود

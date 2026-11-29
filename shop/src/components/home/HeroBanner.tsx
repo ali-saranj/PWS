@@ -89,7 +89,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-amber-300 flex-shrink-0" />
-              <span>تأمین روزانه از برندهای برتر آندره، ۲۰۲ و کاله</span>
+              <span>تأمین روزانه از برندهای برتر تهران کارو، سروش و رهنمود</span>
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-amber-300 flex-shrink-0" />

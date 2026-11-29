@@ -25,6 +25,9 @@ describe('HomePage', () => {
     const ctaLink = screen.getByRole('link', { name: /خرید محصولات/i });
     expect(ctaLink).toBeInTheDocument();
     expect(ctaLink).toHaveAttribute('href', '/products');
+    expect(
+      screen.getByText('تأمین روزانه از برندهای برتر تهران کارو، سروش و رهنمود')
+    ).toBeInTheDocument();
   });
 
   it('renders topical SEO intro section with internal links to categories, brands, wholesale, and shipping', () => {
@@ -36,7 +39,11 @@ describe('HomePage', () => {
     expect(screen.getByRole('link', { name: /خرید سس و چاشنی/i })).toHaveAttribute('href', '/products?categorySlug=sauces-condiments');
     expect(screen.getByRole('link', { name: /خرید عمده سوسیس و کالباس و مواد اولیه فست‌فود/i })).toHaveAttribute('href', '/wholesale');
     expect(screen.getByRole('link', { name: /ارسال سریع با بسته‌بندی عایق و زنجیره سرد/i })).toHaveAttribute('href', '/shipping');
-    expect(screen.getByRole('link', { name: /مشاهده برندهای معتبر/i })).toHaveAttribute('href', '/brands');
+    const brandsLink = screen.getByRole('link', { name: /مشاهده برندهای معتبر/i });
+    expect(brandsLink).toHaveAttribute('href', '/brands');
+    expect(brandsLink).toHaveTextContent(
+      'مشاهده برندهای معتبر (تهران کارو، سروش، الکا، رهنمود و تبسم)'
+    );
   });
 
   it('renders all category circles with proper labels and links to /products', () => {
@@ -68,6 +75,11 @@ describe('HomePage', () => {
     expect(screen.getByText(/سوسیس، هات‌داگ و ژامبون ممتاز/)).toBeInTheDocument();
     expect(screen.getByText(/انواع پنیر پیتزا، گودا و ورقه‌ای/)).toBeInTheDocument();
     expect(screen.getByText(/سس‌های خاص، خیارشور و ترشیجات/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'خیارشور ویژه ترد، ترشیجات اصیل و انواع سس‌های دبه‌ای، کارتنی، تک‌نفره/فشاری و ساندویچی'
+      )
+    ).toBeInTheDocument();
 
     const promoLinks = screen.getAllByRole('link', { name: /(مشاهده و خرید|مشاهده پنیرها|خرید مزه‌جات)/i });
     expect(promoLinks[0]).toHaveAttribute('href', '/products?categorySlug=sausage-hotdog');

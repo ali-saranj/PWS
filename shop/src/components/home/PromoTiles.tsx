@@ -43,7 +43,7 @@ export const DEFAULT_PROMO_TILES: PromoTileData[] = [
   {
     id: 'tile-condiments',
     title: 'سس‌های خاص، خیارشور و ترشیجات',
-    subtitle: 'خیارشور ویژه ترد، ترشیجات اصیل و انواع سس‌های دیپ و ساندویچ',
+    subtitle: 'خیارشور ویژه ترد، ترشیجات اصیل و انواع سس‌های دبه‌ای، کارتنی، تک‌نفره/فشاری و ساندویچی',
     badge: 'چاشنی‌های لذیذ',
     ctaText: 'خرید مزه‌جات',
     href: '/products?categorySlug=pickles',
