@@ -25,7 +25,7 @@ describe('JSON-LD Schema Builders', () => {
     expect(org.url).toBe('https://proteinirany.ir');
     expect(org.logo).toBe('https://proteinirany.ir/images/logo.png');
     expect(org.email).toBe('support@proteinirany.ir');
-    expect(org.telephone).toBe('۰۳۱-۳۵۳۲۳۲۴۰');
+    expect(org.telephone).toBe('۰۹۱۳۴۸۲۸۱۵۳');
     expect(org.address).toEqual({
       '@type': 'PostalAddress',
       streetAddress: 'اصفهان، خیابان رهنان، خیابان مطهری، چهارراه طاحونه، دهکده پروتئین',

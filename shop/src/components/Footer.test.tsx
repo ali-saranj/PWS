@@ -12,7 +12,7 @@ describe('Footer component', () => {
 
   it('renders customer service contact info', () => {
     render(<Footer />);
-    expect(screen.getByText(/۰۳۱-۳۵۳۲۳۲۴۰/)).toBeInTheDocument();
+    expect(screen.getByText(/۰۹۱۳۴۸۲۸۱۵۳/)).toBeInTheDocument();
     expect(screen.getByText(/support@proteinirany.ir/)).toBeInTheDocument();
     expect(screen.getByText(/خیابان رهنان/)).toBeInTheDocument();
   });
