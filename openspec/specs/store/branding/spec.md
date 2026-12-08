@@ -17,15 +17,15 @@ The storefront SHALL specify the brand name "پروتئین ایرانی" and ti
 - **THEN** the input placeholder displays "جستجو در محصولات پروتئین ایرانی...".
 
 ### Requirement: Support and Contact Point Identification
-The storefront footer and contact pages SHALL display the official support telephone "۰۳۱-۳۵۳۲۳۲۴۰", official support email "support@proteinirany.ir", store location "اصفهان، خیابان رهنان، خیابان مطهری، چهارراه طاحونه، دهکده پروتئین", and copyright ownership for "پروتئین ایرانی".
+The storefront footer and contact pages SHALL display the official support telephone "۰۹۱۳۴۸۲۸۱۵۳", official support email "support@proteinirany.ir", store location "اصفهان، خیابان رهنان، خیابان مطهری، چهارراه طاحونه، دهکده پروتئین", and copyright ownership for "پروتئین ایرانی".
 
 #### Scenario: Footer copyright and support channel
 - **WHEN** a user navigates to the storefront footer
-- **THEN** the copyright statement attributes ownership to "فروشگاه آنلاین پروتئین ایرانی", support telephone displays "۰۳۱-۳۵۳۲۳۲۴۰", and email displays "support@proteinirany.ir".
+- **THEN** the copyright statement attributes ownership to "فروشگاه آنلاین پروتئین ایرانی", support telephone displays "۰۹۱۳۴۸۲۸۱۵۳", and email displays "support@proteinirany.ir".
 
 #### Scenario: Contact page store address and operating hours
 - **WHEN** a user navigates to the contact page (/contact)
-- **THEN** the page displays the store address "اصفهان، خیابان رهنان، خیابان مطهری، چهارراه طاحونه، دهکده پروتئین", phone "۰۳۱-۳۵۳۲۳۲۴۰", and daily operating hours "همه‌روزه از ۹:۰۰ تا ۲۳:۰۰".
+- **THEN** the page displays the store address "اصفهان، خیابان رهنان، خیابان مطهری، چهارراه طاحونه، دهکده پروتئین", phone "۰۹۱۳۴۸۲۸۱۵۳", and daily operating hours "همه‌روزه از ۹:۰۰ تا ۲۳:۰۰".
 
 ### Requirement: Local Cart Storage Persistence
 The client application SHALL persist cart state using the storage key "protein-irany-cart" and automatically migrate any legacy stored cart data.
