@@ -200,4 +200,49 @@ describe('CartDrawer', () => {
     const thumbContainers = container.querySelectorAll('.w-20.h-20');
     expect(thumbContainers.length).toBe(1);
   });
+
+  it('supports keyboard quantity entry in CartDrawer and Escape cancels edit without closing drawer', () => {
+    useCartStore.setState({
+      isOpen: true,
+      items: [
+        {
+          id: 'item-1',
+          productId: 10,
+          variantId: 20,
+          name: 'کالباس پپرونی ۹۰٪',
+          variantName: '۳۰۰ گرم اسلایس',
+          priceToman: 195000,
+          quantity: 2,
+          maxStock: 10,
+        },
+      ],
+    });
+
+    render(<CartDrawer />);
+
+    // Open input and press Escape -> cancels edit without closing drawer
+    fireEvent.click(screen.getByRole('button', { name: /تغییر تعداد با کیبورد/i }));
+    const input = screen.getByRole('textbox', { name: /تعداد/i });
+    fireEvent.change(input, { target: { value: '5' } });
+    fireEvent.keyDown(input, { key: 'Escape' });
+
+    expect(useCartStore.getState().isOpen).toBe(true);
+    expect(useCartStore.getState().items[0].quantity).toBe(2);
+
+    // Type Persian digit and press Enter -> updates quantity
+    fireEvent.click(screen.getByRole('button', { name: /تغییر تعداد با کیبورد/i }));
+    const input2 = screen.getByRole('textbox', { name: /تعداد/i });
+    fireEvent.change(input2, { target: { value: '۴' } });
+    fireEvent.keyDown(input2, { key: 'Enter' });
+
+    expect(useCartStore.getState().items[0].quantity).toBe(4);
+
+    // Type 0 -> removes item
+    fireEvent.click(screen.getByRole('button', { name: /تغییر تعداد با کیبورد/i }));
+    const input3 = screen.getByRole('textbox', { name: /تعداد/i });
+    fireEvent.change(input3, { target: { value: '0' } });
+    fireEvent.keyDown(input3, { key: 'Enter' });
+
+    expect(useCartStore.getState().items).toHaveLength(0);
+  });
 });

@@ -7,14 +7,11 @@ import { useRouter } from 'next/navigation';
 import {
   X,
   ShoppingBag,
-  Plus,
-  Minus,
-  Trash2,
   ArrowLeft,
   Truck,
-  ShieldCheck,
 } from 'lucide-react';
 import { useCartStore } from '@/lib/cartStore';
+import { QuantityStepper } from '@/components/QuantityStepper';
 import { formatToman, toPersianDigits } from '@/lib/format';
 
 export const CartDrawer: React.FC = () => {
@@ -32,10 +29,14 @@ export const CartDrawer: React.FC = () => {
   const totalItems = getTotalItems();
   const totalToman = getTotalToman();
 
-  // Close on Escape key
+  // Close on Escape key (unless an inline input handled it)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape' && isOpen && !e.defaultPrevented) {
+        const target = e.target as HTMLElement | null;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+          return;
+        }
         closeCart();
       }
     };
@@ -155,46 +156,14 @@ export const CartDrawer: React.FC = () => {
 
                       {/* Stepper & Total */}
                       <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-200/60">
-                        <div className="flex items-center gap-1.5 bg-white rounded-lg border border-gray-200 p-0.5">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateQuantity(
-                                item.id,
-                                Math.min(item.quantity + 1, item.maxStock ?? 999)
-                              )
-                            }
-                            aria-label="افزایش تعداد"
-                            className="w-6 h-6 rounded flex items-center justify-center text-gray-600 hover:text-primary hover:bg-primary/10 transition-colors"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                          </button>
-
-                          <span className="text-xs font-bold w-5 text-center text-gray-800">
-                            {toPersianDigits(item.quantity)}
-                          </span>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (item.quantity <= 1) {
-                                removeItem(item.id);
-                              } else {
-                                updateQuantity(item.id, item.quantity - 1);
-                              }
-                            }}
-                            aria-label={
-                              item.quantity <= 1 ? 'حذف محصول' : 'کاهش تعداد'
-                            }
-                            className="w-6 h-6 rounded flex items-center justify-center text-gray-600 hover:text-red-600 hover:bg-red-50 transition-colors"
-                          >
-                            {item.quantity <= 1 ? (
-                              <Trash2 className="w-3.5 h-3.5 text-red-500" />
-                            ) : (
-                              <Minus className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        </div>
+                        <QuantityStepper
+                          value={item.quantity}
+                          max={item.maxStock ?? 999}
+                          allowRemove
+                          size="sm"
+                          onChange={(qty) => updateQuantity(item.id, qty)}
+                          onRemove={() => removeItem(item.id)}
+                        />
 
                         <div className="text-xs font-bold text-gray-900">
                           {formatToman(item.priceToman * item.quantity)} تومان

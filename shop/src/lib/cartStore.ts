@@ -20,7 +20,7 @@ export interface CartState {
   isOpen: boolean;
   addItem: (item: Omit<CartItem, 'quantity'> & { quantity?: number }) => void;
   removeItem: (id: string) => void;
-  updateQuantity: (id: string, quantity: number) => void;
+  updateQuantity: (id: string, quantity: number, priceToman?: number) => void;
   clearCart: () => void;
   openCart: () => void;
   closeCart: () => void;
@@ -107,15 +107,21 @@ export const useCartStore = create<CartState>()(
         set({ items: get().items.filter((item) => item.id !== id) });
       },
 
-      updateQuantity: (id, quantity) => {
+      updateQuantity: (id, quantity, priceToman) => {
         if (quantity <= 0) {
           get().removeItem(id);
           return;
         }
         set({
-          items: get().items.map((item) =>
-            item.id === id ? { ...item, quantity } : item
-          ),
+          items: get().items.map((item) => {
+            if (item.id !== id) return item;
+            const max = item.maxStock ?? 999;
+            return {
+              ...item,
+              quantity: Math.min(quantity, max),
+              ...(priceToman !== undefined ? { priceToman } : {}),
+            };
+          }),
         });
       },
 

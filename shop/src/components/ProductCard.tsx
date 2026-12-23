@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { ShoppingBag, Plus, Check, Percent } from 'lucide-react';
+import { ShoppingBag, Plus } from 'lucide-react';
 import { useCartStore } from '@/lib/cartStore';
+import { QuantityStepper } from '@/components/QuantityStepper';
 import { formatToman, toPersianDigits } from '@/lib/format';
 
 export interface ProductData {
@@ -65,8 +66,18 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
       : null);
 
   const hasDiscount = Boolean(calculatedDiscount && calculatedDiscount > 0);
+  const effectiveVariantId = item.defaultVariantId || item.variantId || id;
+  const cartItemId = `product-${id}-variant-${effectiveVariantId}`;
+
+  const cartItem = useCartStore((state) =>
+    state.items.find((i) => i.id === cartItemId)
+  );
   const addItem = useCartStore((state) => state.addItem);
-  const [isAdded, setIsAdded] = useState(false);
+  const updateQuantity = useCartStore((state) => state.updateQuantity);
+  const removeItem = useCartStore((state) => state.removeItem);
+
+  const isInCart = Boolean(cartItem);
+  const maxStock = totalStock ?? cartItem?.maxStock ?? 99;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -74,10 +85,8 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
 
     if (!inStock) return;
 
-    const effectiveVariantId = item.defaultVariantId || item.variantId || id;
-
     addItem({
-      id: `product-${id}-variant-${effectiveVariantId}`,
+      id: cartItemId,
       productId: id,
       variantId: effectiveVariantId,
       name: nameFa,
@@ -85,20 +94,17 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
       priceToman,
       imageUrl: thumbnailUrl,
       unit: unit || displayPortion,
-      maxStock: totalStock ?? 99,
+      maxStock,
     });
-
-    setIsAdded(true);
-    setTimeout(() => {
-      setIsAdded(false);
-    }, 1500);
   };
 
   return (
     <div
-      className={`group relative bg-white border border-gray-100 rounded-2xl p-3 sm:p-4 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden ${
-        props.className || ''
-      }`}
+      className={`group relative bg-white border rounded-2xl p-3 sm:p-4 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden ${
+        isInCart
+          ? 'border-emerald-200 ring-1 ring-emerald-100/80'
+          : 'border-gray-100'
+      } ${props.className || ''}`}
       data-testid={`product-card-${id}`}
     >
       {/* Top badges / discount */}
@@ -209,39 +215,37 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
             </div>
           </div>
 
-          <button
-            type="button"
-            disabled={!inStock}
-            onClick={handleAddToCart}
-            aria-label={
-              !inStock
-                ? 'کالای ناموجود'
-                : isAdded
-                ? 'به سبد اضافه شد'
-                : 'افزودن به سبد'
-            }
-            className={`w-full py-2 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all shadow-sm ${
-              !inStock
-                ? 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'
-                : isAdded
-                ? 'bg-emerald-600 text-white shadow-emerald-200'
-                : 'bg-primary hover:bg-primary-dark text-white shadow-primary/20 hover:shadow active:scale-[0.98]'
-            }`}
-          >
-            {isAdded ? (
-              <>
-                <Check className="w-4 h-4 stroke-[2.5]" />
-                <span>افزوده شد</span>
-              </>
-            ) : !inStock ? (
+          {!inStock ? (
+            <button
+              type="button"
+              disabled
+              aria-label="کالای ناموجود"
+              className="w-full py-2 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 bg-gray-100 text-gray-400 cursor-not-allowed"
+            >
               <span>ناموجود</span>
-            ) : (
-              <>
-                <Plus className="w-4 h-4 stroke-[2.5]" />
-                <span>افزودن به سبد</span>
-              </>
-            )}
-          </button>
+            </button>
+          ) : cartItem ? (
+            <QuantityStepper
+              value={cartItem.quantity}
+              max={maxStock}
+              allowRemove
+              size="md"
+              variant="in-cart"
+              onChange={(qty) => updateQuantity(cartItemId, qty)}
+              onRemove={() => removeItem(cartItemId)}
+              className="w-full"
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              aria-label="افزودن به سبد"
+              className="w-full py-2 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all shadow-sm bg-primary hover:bg-primary-dark text-white shadow-primary/20 hover:shadow active:scale-[0.98]"
+            >
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <span>افزودن به سبد</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

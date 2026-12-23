@@ -5,8 +5,6 @@ import Link from 'next/link';
 import {
   ChevronLeft,
   ShoppingBag,
-  Plus,
-  Minus,
   Check,
   Star,
   ShieldCheck,
@@ -20,6 +18,7 @@ import {
   Heart,
 } from 'lucide-react';
 import { ProductCard } from '@/components/ProductCard';
+import { QuantityStepper } from '@/components/QuantityStepper';
 import { ProductImageGallery } from '@/components/product/ProductImageGallery';
 import { VariantSelector } from '@/components/product/VariantSelector';
 import { VolumeTierTable } from '@/components/product/VolumeTierTable';
@@ -168,8 +167,11 @@ export function ProductDetailView({
 
   const [quantity, setQuantity] = useState<number>(1);
   const [activeTab, setActiveTab] = useState<'specs' | 'desc' | 'reviews'>('specs');
-  const [isAdded, setIsAdded] = useState(false);
+  const cartItems = useCartStore((state) => state.items);
   const addItem = useCartStore((state) => state.addItem);
+  const updateQuantity = useCartStore((state) => state.updateQuantity);
+  const removeItem = useCartStore((state) => state.removeItem);
+  const openCart = useCartStore((state) => state.openCart);
 
   const fallbackRelated = useMemo(() => {
     if (initialRelated && initialRelated.length > 0) {
@@ -263,38 +265,34 @@ export function ProductDetailView({
     currentVariant.inStock &&
     (currentVariant.stock === undefined || currentVariant.stock > 0);
 
+  const cartItemId = `product-${product.id}-variant-${currentVariant.id}`;
+  const cartItem = cartItems.find((i) => i.id === cartItemId);
+  const activeQuantity = cartItem ? cartItem.quantity : quantity;
+  const maxStock = currentVariant.stock ?? 99;
+
   // Volume discount calculation
   const volumeTiers = Array.isArray(product.volumeTiers) ? product.volumeTiers : [];
-  const activeTier = [...volumeTiers]
-    .sort((a, b) => b.minQuantity - a.minQuantity)
-    .find((tier) => quantity >= tier.minQuantity);
+  const getTierForQuantity = (qty: number) =>
+    [...volumeTiers]
+      .sort((a, b) => b.minQuantity - a.minQuantity)
+      .find((tier) => qty >= tier.minQuantity);
 
-  const effectiveUnitPrice = activeTier
-    ? Math.round(
-        currentVariant.priceToman * (1 - activeTier.discountPercent / 100)
-      )
-    : currentVariant.priceToman;
-
-  const totalCalculatedPrice = effectiveUnitPrice * quantity;
-
-  const handleIncrement = () => {
-    const max = currentVariant.stock ?? 99;
-    if (quantity < max) {
-      setQuantity((prev) => prev + 1);
-    }
+  const getEffectiveUnitPrice = (qty: number) => {
+    const tier = getTierForQuantity(qty);
+    return tier
+      ? Math.round(currentVariant.priceToman * (1 - tier.discountPercent / 100))
+      : currentVariant.priceToman;
   };
 
-  const handleDecrement = () => {
-    if (quantity > 1) {
-      setQuantity((prev) => prev - 1);
-    }
-  };
+  const activeTier = getTierForQuantity(activeQuantity);
+  const effectiveUnitPrice = getEffectiveUnitPrice(activeQuantity);
+  const totalCalculatedPrice = effectiveUnitPrice * activeQuantity;
 
   const handleAddToCart = () => {
     if (!isAvailable) return;
 
     addItem({
-      id: `product-${product.id}-variant-${currentVariant.id}`,
+      id: cartItemId,
       productId: product.id,
       variantId: currentVariant.id,
       name: product.nameFa,
@@ -302,14 +300,18 @@ export function ProductDetailView({
       priceToman: effectiveUnitPrice,
       imageUrl: (product.images && product.images[0]) || '/images/products/turkey-ham.png',
       unit: currentVariant.weightLabel,
-      maxStock: currentVariant.stock ?? 99,
+      maxStock,
       quantity: quantity,
     });
+  };
 
-    setIsAdded(true);
-    setTimeout(() => {
-      setIsAdded(false);
-    }, 1800);
+  const handleCartQuantityChange = (nextQty: number) => {
+    updateQuantity(cartItemId, nextQty, getEffectiveUnitPrice(nextQty));
+  };
+
+  const handleCartRemove = () => {
+    removeItem(cartItemId);
+    setQuantity(1);
   };
 
   return (
@@ -448,7 +450,7 @@ export function ProductDetailView({
                 <VolumeTierTable
                   basePriceToman={currentVariant.priceToman}
                   volumeTiers={volumeTiers}
-                  quantity={quantity}
+                  quantity={activeQuantity}
                 />
               </div>
             ) : null}
@@ -521,80 +523,83 @@ export function ProductDetailView({
 
               {/* Quantity Controls */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs text-gray-500 font-medium">
-                  تعداد سفارش:
-                </label>
-                <div
-                  className="flex items-center justify-between bg-white rounded-2xl p-1.5 border border-gray-200 w-full"
-                  role="group"
-                  aria-label="انتخاب تعداد"
-                >
-                  <button
-                    type="button"
-                    onClick={handleIncrement}
-                    disabled={!isAvailable || quantity >= (currentVariant.stock ?? 99)}
-                    aria-label="افزایش تعداد"
-                    className="w-9 h-9 rounded-xl bg-gray-50 hover:bg-emerald-50 hover:text-emerald-600 disabled:opacity-40 disabled:hover:bg-gray-50 text-gray-700 flex items-center justify-center transition-all shadow-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  >
-                    <Plus className="w-4 h-4 stroke-[2.5]" />
-                  </button>
-
-                  <span
-                    data-testid="quantity-display"
-                    className="text-base font-black text-gray-900 px-3 select-none"
-                  >
-                    {toPersianDigits(quantity)}
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={handleDecrement}
-                    disabled={!isAvailable || quantity <= 1}
-                    aria-label="کاهش تعداد"
-                    className="w-9 h-9 rounded-xl bg-gray-50 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 disabled:hover:bg-gray-50 text-gray-700 flex items-center justify-center transition-all shadow-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  >
-                    <Minus className="w-4 h-4 stroke-[2.5]" />
-                  </button>
+                <div className="flex items-center justify-between">
+                  <label className="text-xs text-gray-500 font-medium">
+                    {cartItem ? 'تعداد در سبد خرید:' : 'تعداد سفارش:'}
+                  </label>
+                  {cartItem ? (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full">
+                      <Check className="w-3 h-3 stroke-[3]" />
+                      <span>در سبد خرید شما</span>
+                    </span>
+                  ) : null}
                 </div>
+                {cartItem ? (
+                  <QuantityStepper
+                    value={cartItem.quantity}
+                    max={maxStock}
+                    disabled={!isAvailable}
+                    allowRemove
+                    size="lg"
+                    variant="in-cart"
+                    displayTestId="quantity-display"
+                    onChange={handleCartQuantityChange}
+                    onRemove={handleCartRemove}
+                    className="w-full"
+                  />
+                ) : (
+                  <QuantityStepper
+                    value={quantity}
+                    max={maxStock}
+                    disabled={!isAvailable}
+                    allowRemove={false}
+                    size="lg"
+                    variant="default"
+                    displayTestId="quantity-display"
+                    onChange={setQuantity}
+                    className="w-full"
+                  />
+                )}
               </div>
 
-              {/* Total Price if quantity > 1 */}
-              {quantity > 1 ? (
+              {/* Total Price if activeQuantity > 1 */}
+              {activeQuantity > 1 ? (
                 <div className="flex items-center justify-between text-xs pt-1 border-t border-gray-200/60">
-                  <span className="text-gray-500">جمع کل ({toPersianDigits(quantity)} عدد):</span>
+                  <span className="text-gray-500">جمع کل ({toPersianDigits(activeQuantity)} عدد):</span>
                   <span className="font-black text-gray-900">
                     {formatToman(totalCalculatedPrice)} تومان
                   </span>
                 </div>
               ) : null}
 
-              {/* Add to Cart CTA */}
-              <button
-                type="button"
-                onClick={handleAddToCart}
-                disabled={!isAvailable}
-                className={`w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl font-black text-sm transition-all duration-200 shadow-md ${
-                  !isAvailable
-                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed shadow-none'
-                    : isAdded
-                    ? 'bg-emerald-700 text-white shadow-emerald-700/20'
-                    : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/25 hover:shadow-lg active:scale-[0.99]'
-                }`}
-              >
-                {!isAvailable ? (
+              {/* Add to Cart / View Cart CTA */}
+              {!isAvailable ? (
+                <button
+                  type="button"
+                  disabled
+                  className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl font-black text-sm bg-gray-200 text-gray-400 cursor-not-allowed"
+                >
                   <span>ناموجود</span>
-                ) : isAdded ? (
-                  <>
-                    <Check className="w-5 h-5 stroke-[3]" />
-                    <span>به سبد خرید افزوده شد</span>
-                  </>
-                ) : (
-                  <>
-                    <ShoppingBag className="w-5 h-5 stroke-[2.5]" />
-                    <span>افزودن به سبد خرید</span>
-                  </>
-                )}
-              </button>
+                </button>
+              ) : cartItem ? (
+                <button
+                  type="button"
+                  onClick={openCart}
+                  className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl font-black text-sm transition-all duration-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-xs active:scale-[0.99]"
+                >
+                  <ShoppingBag className="w-5 h-5 stroke-[2.2]" />
+                  <span>مشاهده سبد خرید</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl font-black text-sm transition-all duration-200 shadow-md bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/25 hover:shadow-lg active:scale-[0.99]"
+                >
+                  <ShoppingBag className="w-5 h-5 stroke-[2.5]" />
+                  <span>افزودن به سبد خرید</span>
+                </button>
+              )}
 
               {/* Assurance Note */}
               <div className="flex items-center gap-1.5 text-[11px] text-gray-500 pt-1">
@@ -802,37 +807,50 @@ export function ProductDetailView({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            disabled={!isAvailable}
-            className={`flex-shrink-0 flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl font-black text-sm transition-all shadow-sm ${
-              !isAvailable
-                ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                : isAdded
-                ? 'bg-emerald-700 text-white'
-                : 'bg-emerald-600 active:bg-emerald-700 text-white shadow-emerald-600/20'
-            }`}
-          >
-            {!isAvailable ? (
+          {!isAvailable ? (
+            <button
+              type="button"
+              disabled
+              className="flex-shrink-0 flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl font-black text-sm bg-gray-200 text-gray-400 cursor-not-allowed"
+            >
               <span>ناموجود</span>
-            ) : isAdded ? (
-              <>
-                <Check className="w-4 h-4 stroke-[3]" />
-                <span>افزوده شد</span>
-              </>
-            ) : (
-              <>
+            </button>
+          ) : cartItem ? (
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <QuantityStepper
+                value={cartItem.quantity}
+                max={maxStock}
+                allowRemove
+                size="sm"
+                variant="in-cart"
+                onChange={handleCartQuantityChange}
+                onRemove={handleCartRemove}
+              />
+              <button
+                type="button"
+                onClick={openCart}
+                aria-label="مشاهده سبد خرید"
+                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
+              >
                 <ShoppingBag className="w-4 h-4 stroke-[2.5]" />
-                <span>افزودن به سبد</span>
-                {quantity > 1 ? (
-                  <span className="text-xs bg-emerald-500/90 px-1.5 py-0.5 rounded-full mr-0.5">
-                    ({toPersianDigits(quantity)})
-                  </span>
-                ) : null}
-              </>
-            )}
-          </button>
+                <span>سبد</span>
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              className="flex-shrink-0 flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl font-black text-sm transition-all shadow-sm bg-emerald-600 active:bg-emerald-700 text-white shadow-emerald-600/20"
+            >
+              <ShoppingBag className="w-4 h-4 stroke-[2.5]" />
+              <span>افزودن به سبد</span>
+              {quantity > 1 ? (
+                <span className="text-xs bg-emerald-500/90 px-1.5 py-0.5 rounded-full mr-0.5">
+                  ({toPersianDigits(quantity)})
+                </span>
+              ) : null}
+            </button>
+          )}
         </div>
       </aside>
     </div>

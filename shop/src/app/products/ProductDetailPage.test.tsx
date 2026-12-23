@@ -343,4 +343,67 @@ describe('ProductDetailPage (PDP)', () => {
     expect(hrefs.some((h) => h?.includes('/products/'))).toBe(true);
     expect(hrefs.some((h) => h?.includes('related-1') || h?.includes('related-2'))).toBe(false);
   });
+
+  it('allows keyboard quantity entry in PDP Buy Box and updates active volume tier', async () => {
+    render(await ProductDetailPage({ params: Promise.resolve({ slug: 'andre-turkey-ham-90' }) }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('buy-box-card')).toBeInTheDocument();
+    });
+
+    const buyBox = screen.getByTestId('buy-box-card');
+    fireEvent.click(within(buyBox).getByTestId('quantity-display'));
+
+    const input = within(buyBox).getByRole('textbox', { name: /تعداد/i });
+    fireEvent.change(input, { target: { value: '۶' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(within(buyBox).getByTestId('quantity-display')).toHaveTextContent('۶');
+    await waitFor(() => {
+      expect(screen.getByTestId('volume-tier-6')).toHaveAttribute('data-active', 'true');
+    });
+  });
+
+  it('switches Buy Box and mobile bar to in-cart state after adding, supports live edits and removal', async () => {
+    render(await ProductDetailPage({ params: Promise.resolve({ slug: 'andre-turkey-ham-90' }) }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('buy-box-card')).toBeInTheDocument();
+    });
+
+    const buyBox = screen.getByTestId('buy-box-card');
+    const mobileBar = screen.getByTestId('mobile-sticky-bar');
+
+    // Add 1 to cart
+    fireEvent.click(within(buyBox).getByRole('button', { name: /افزودن به سبد خرید/i }));
+
+    // Buy Box reflects in-cart state
+    expect(within(buyBox).getByText(/در سبد خرید شما/i)).toBeInTheDocument();
+    expect(within(buyBox).getByRole('button', { name: /مشاهده سبد خرید/i })).toBeInTheDocument();
+    expect(within(buyBox).getByRole('button', { name: /حذف محصول/i })).toBeInTheDocument();
+
+    // Mobile bar also reflects in-cart state with stepper + view cart button
+    expect(within(mobileBar).getByRole('button', { name: /مشاهده سبد خرید/i })).toBeInTheDocument();
+
+    // Keyboard edit quantity while in cart -> updates cartStore directly
+    fireEvent.click(within(buyBox).getByTestId('quantity-display'));
+    const input = within(buyBox).getByRole('textbox', { name: /تعداد/i });
+    fireEvent.change(input, { target: { value: '3' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(useCartStore.getState().items[0].quantity).toBe(3);
+
+    // Click view cart opens CartDrawer
+    fireEvent.click(within(buyBox).getByRole('button', { name: /مشاهده سبد خرید/i }));
+    expect(useCartStore.getState().isOpen).toBe(true);
+
+    // Typing 0 removes item and restores pre-add state
+    fireEvent.click(within(buyBox).getByTestId('quantity-display'));
+    const input2 = within(buyBox).getByRole('textbox', { name: /تعداد/i });
+    fireEvent.change(input2, { target: { value: '0' } });
+    fireEvent.keyDown(input2, { key: 'Enter' });
+
+    expect(useCartStore.getState().items).toHaveLength(0);
+    expect(within(buyBox).getByRole('button', { name: /افزودن به سبد خرید/i })).toBeInTheDocument();
+  });
 });
