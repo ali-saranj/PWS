@@ -8,6 +8,7 @@ export interface HeroBannerProps {
   ctaText?: string;
   ctaHref?: string;
   discountPillText?: string;
+  backgroundImageSrc?: string;
 }
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({
@@ -16,9 +17,30 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   ctaText = 'خرید محصولات',
   ctaHref = '/products',
   discountPillText = 'تخفیف‌های ویژه تا ۵۰٪',
+  backgroundImageSrc = '/images/hero-deli-banner.jpg',
 }) => {
   return (
     <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-primary-dark to-emerald-800 text-white shadow-xl shadow-primary/10">
+      {/* Appetizing deli product collection background image */}
+      {backgroundImageSrc && (
+        <img
+          src={backgroundImageSrc}
+          alt=""
+          aria-hidden="true"
+          data-testid="hero-banner-bg-image"
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-55 scale-[1.02] pointer-events-none select-none"
+        />
+      )}
+
+      {/* Emerald green brand gradient scrim (RTL-aware for high text contrast on right) */}
+      <div
+        data-testid="hero-banner-overlay"
+        className="absolute inset-0 bg-gradient-to-l from-emerald-800/92 via-primary-dark/80 to-emerald-700/65 pointer-events-none"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/45 via-transparent to-emerald-900/20 pointer-events-none" />
+
       {/* Background visual flourishes */}
       <div className="absolute -left-20 -bottom-20 w-80 h-80 bg-white/10 rounded-full blur-2xl pointer-events-none" />
       <div className="absolute right-1/3 -top-24 w-72 h-72 bg-amber-400/15 rounded-full blur-3xl pointer-events-none" />
@@ -71,7 +93,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         </div>
 
         {/* Decorative Deli Feature Card on Left (Desktop) */}
-        <div className="hidden lg:flex flex-col gap-3.5 w-80 bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20 text-white shadow-2xl flex-shrink-0">
+        <div className="hidden lg:flex flex-col gap-3.5 w-80 bg-emerald-950/45 backdrop-blur-md rounded-2xl p-6 border border-white/25 text-white shadow-2xl flex-shrink-0">
           <div className="flex items-center gap-3 pb-3 border-b border-white/15">
             <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-white">
               <ThermometerSnowflake className="w-5 h-5 text-amber-300" />
