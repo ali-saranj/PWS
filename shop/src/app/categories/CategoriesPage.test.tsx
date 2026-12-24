@@ -33,11 +33,11 @@ describe('CategoriesPage', () => {
     // Check redesigned circular medallion images render for mapped slugs
     expect(screen.getByRole('img', { name: 'سوسیس و کالباس' })).toHaveAttribute(
       'src',
-      '/images/categories/sausages-deli-meats.png'
+      '/images/categories/sausages-deli-meats.png?v=2'
     );
     expect(screen.getByRole('img', { name: 'لبنیات و پنیر' })).toHaveAttribute(
       'src',
-      '/images/categories/cheese.png'
+      '/images/categories/cheese.png?v=2'
     );
 
     // Check subcategories are rendered

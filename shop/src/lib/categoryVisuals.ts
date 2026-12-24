@@ -18,36 +18,39 @@ export interface CategoryVisual {
   fallbackIcon: LucideIcon;
 }
 
+const CATEGORY_IMAGE_VERSION = '2';
+const catImg = (file: string) => `/images/categories/${file}?v=${CATEGORY_IMAGE_VERSION}`;
+
 const categoryImageMap: Record<string, string> = {
   // PWS categories
-  burgers: '/images/categories/burgers.png',
-  burger: '/images/categories/burgers.png',
-  berger: '/images/categories/burgers.png',
-  bergers: '/images/categories/burgers.png',
-  hamburger: '/images/categories/burgers.png',
-  hamburgers: '/images/categories/burgers.png',
-  pickles: '/images/categories/pickles.png',
-  'pickled-vegetables': '/images/categories/pickled-vegetables.png',
-  olives: '/images/categories/olives.png',
-  'tomato-paste': '/images/categories/tomato-paste.png',
-  cheese: '/images/categories/cheese.png',
-  corn: '/images/categories/corn.png',
-  'semi-prepared-potatoes': '/images/categories/semi-prepared-potatoes.png',
-  'sauces-condiments': '/images/categories/sauces-condiments.png',
-  'sausages-deli-meats': '/images/categories/sausages-deli-meats.png',
+  burgers: catImg('burgers.png'),
+  burger: catImg('burgers.png'),
+  berger: catImg('burgers.png'),
+  bergers: catImg('burgers.png'),
+  hamburger: catImg('burgers.png'),
+  hamburgers: catImg('burgers.png'),
+  pickles: catImg('pickles.png'),
+  'pickled-vegetables': catImg('pickled-vegetables.png'),
+  olives: catImg('olives.png'),
+  'tomato-paste': catImg('tomato-paste.png'),
+  cheese: catImg('cheese.png'),
+  corn: catImg('corn.png'),
+  'semi-prepared-potatoes': catImg('semi-prepared-potatoes.png'),
+  'sauces-condiments': catImg('sauces-condiments.png'),
+  'sausages-deli-meats': catImg('sausages-deli-meats.png'),
 
   // Legacy & alias slugs
-  'pickles-condiments': '/images/categories/pickles.png',
-  sauces: '/images/categories/sauces-condiments.png',
-  'sausage-hotdog': '/images/categories/sausages-deli-meats.png',
-  'sausages-hotdogs': '/images/categories/sausages-deli-meats.png',
-  'sausages-coldcuts': '/images/categories/sausages-deli-meats.png',
-  'ham-coldcuts': '/images/categories/sausages-deli-meats.png',
-  'cold-cuts-deli': '/images/categories/sausages-deli-meats.png',
-  'turkey-ham': '/images/categories/sausages-deli-meats.png',
-  'beef-ham': '/images/categories/sausages-deli-meats.png',
-  'dairy-cheese': '/images/categories/cheese.png',
-  dairy: '/images/categories/cheese.png',
+  'pickles-condiments': catImg('pickles.png'),
+  sauces: catImg('sauces-condiments.png'),
+  'sausage-hotdog': catImg('sausages-deli-meats.png'),
+  'sausages-hotdogs': catImg('sausages-deli-meats.png'),
+  'sausages-coldcuts': catImg('sausages-deli-meats.png'),
+  'ham-coldcuts': catImg('sausages-deli-meats.png'),
+  'cold-cuts-deli': catImg('sausages-deli-meats.png'),
+  'turkey-ham': catImg('sausages-deli-meats.png'),
+  'beef-ham': catImg('sausages-deli-meats.png'),
+  'dairy-cheese': catImg('cheese.png'),
+  dairy: catImg('cheese.png'),
 };
 
 const categoryFallbackIconMap: Record<string, LucideIcon> = {
