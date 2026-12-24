@@ -46,9 +46,10 @@ describe('HomePage', () => {
     );
   });
 
-  it('renders all category circles with proper labels, medallion images, and links', () => {
+  it('renders all category circles in a horizontal scroll strip with medallion images and links', () => {
     render(<HomePage />);
     const expectedCategories = [
+      'برگر',
       'خیارشور',
       'ترشیجات',
       'زیتون',
@@ -66,6 +67,9 @@ describe('HomePage', () => {
     });
 
     const categorySection = screen.getByRole('region', { name: 'دسته‌بندی‌های اصلی' });
+    const scrollContainer = categorySection.querySelector('[data-testid="category-scroll-strip"]');
+    expect(scrollContainer).toHaveClass('flex', 'overflow-x-auto');
+
     const allCategoriesLink = within(categorySection).getByRole('link', { name: /مشاهده همه/i });
     expect(allCategoriesLink).toHaveAttribute('href', '/categories');
 

@@ -24,11 +24,25 @@ describe('CategoryCard & CategoryMedallion', () => {
     expect(screen.getByText('سوسیس و کالباس')).toBeInTheDocument();
   });
 
-  it('resolves legacy alias slugs to their corresponding category image', () => {
-    render(<CategoryMedallion slug="sausage-hotdog" nameFa="سوسیس و هات‌داگ" />);
+  it('resolves legacy alias slugs and burger slug variants to their corresponding category image', () => {
+    const { rerender } = render(<CategoryMedallion slug="sausage-hotdog" nameFa="سوسیس و هات‌داگ" />);
 
-    const img = screen.getByRole('img', { name: 'سوسیس و هات‌داگ' });
-    expect(img).toHaveAttribute('src', '/images/categories/sausages-deli-meats.png');
+    expect(screen.getByRole('img', { name: 'سوسیس و هات‌داگ' })).toHaveAttribute(
+      'src',
+      '/images/categories/sausages-deli-meats.png'
+    );
+
+    rerender(<CategoryMedallion slug="berger" nameFa="برگر" />);
+    expect(screen.getByRole('img', { name: 'برگر' })).toHaveAttribute(
+      'src',
+      '/images/categories/burgers.png'
+    );
+
+    rerender(<CategoryMedallion slug="burgers" nameFa="برگرها" />);
+    expect(screen.getByRole('img', { name: 'برگرها' })).toHaveAttribute(
+      'src',
+      '/images/categories/burgers.png'
+    );
   });
 
   it('renders a fallback icon when slug has no mapped image', () => {

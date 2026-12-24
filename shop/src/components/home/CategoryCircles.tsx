@@ -13,6 +13,7 @@ export interface CategoryItem {
 }
 
 export const DEFAULT_CATEGORIES: CategoryItem[] = [
+  { id: 10, nameFa: 'برگر', slug: 'berger' },
   { id: 1, nameFa: 'خیارشور', slug: 'pickles' },
   { id: 2, nameFa: 'ترشیجات', slug: 'pickled-vegetables' },
   { id: 3, nameFa: 'زیتون', slug: 'olives' },
@@ -32,10 +33,6 @@ export const CategoryCircles: React.FC<CategoryCirclesProps> = ({
   categories = DEFAULT_CATEGORIES,
 }) => {
   const items = categories && categories.length > 0 ? categories : DEFAULT_CATEGORIES;
-  const gridClass =
-    items.length >= 9
-      ? 'grid-cols-3 sm:grid-cols-5 lg:grid-cols-9'
-      : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-8';
 
   return (
     <section
@@ -55,13 +52,14 @@ export const CategoryCircles: React.FC<CategoryCirclesProps> = ({
         </Link>
       </div>
 
-      <div className={`grid ${gridClass} gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6`}>
+      <div
+        data-testid="category-scroll-strip"
+        className="flex items-start gap-4 sm:gap-6 overflow-x-auto pb-2 pt-1 -mx-1 px-1 snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {items.map((cat, idx) => (
-          <CategoryCard
-            key={cat.slug || cat.id || idx}
-            category={cat}
-            size="lg"
-          />
+          <div key={cat.slug || cat.id || idx} className="shrink-0 snap-start">
+            <CategoryCard category={cat} size="lg" />
+          </div>
         ))}
       </div>
     </section>

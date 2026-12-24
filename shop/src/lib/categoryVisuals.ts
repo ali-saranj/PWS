@@ -19,7 +19,13 @@ export interface CategoryVisual {
 }
 
 const categoryImageMap: Record<string, string> = {
-  // 9 seeded PWS categories
+  // PWS categories
+  burgers: '/images/categories/burgers.png',
+  burger: '/images/categories/burgers.png',
+  berger: '/images/categories/burgers.png',
+  bergers: '/images/categories/burgers.png',
+  hamburger: '/images/categories/burgers.png',
+  hamburgers: '/images/categories/burgers.png',
   pickles: '/images/categories/pickles.png',
   'pickled-vegetables': '/images/categories/pickled-vegetables.png',
   olives: '/images/categories/olives.png',
@@ -45,6 +51,12 @@ const categoryImageMap: Record<string, string> = {
 };
 
 const categoryFallbackIconMap: Record<string, LucideIcon> = {
+  burgers: Beef,
+  burger: Beef,
+  berger: Beef,
+  bergers: Beef,
+  hamburger: Beef,
+  hamburgers: Beef,
   'sausages-deli-meats': Flame,
   'sausages-hotdogs': Flame,
   'sausage-hotdog': Flame,
