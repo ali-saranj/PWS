@@ -38,7 +38,10 @@ export const CategoryCircles: React.FC<CategoryCirclesProps> = ({
       : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-8';
 
   return (
-    <section className="py-4 bg-transparent" aria-label="دسته‌بندی‌های اصلی">
+    <section
+      className="bg-white rounded-3xl border border-gray-100/90 shadow-sm px-5 py-6 sm:px-8 sm:py-7"
+      aria-label="دسته‌بندی‌های اصلی"
+    >
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-lg sm:text-2xl font-extrabold text-gray-900 tracking-tight">
           خرید بر اساس دسته‌بندی

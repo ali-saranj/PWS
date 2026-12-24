@@ -57,7 +57,7 @@ export const CategoryMedallion: React.FC<CategoryMedallionProps> = ({
 
   return (
     <div
-      className={`relative shrink-0 aspect-square rounded-full overflow-hidden bg-gray-200/65 ring-1 ring-gray-200/90 flex items-center justify-center transition-all duration-300 group-hover:bg-gray-200/90 group-hover:ring-primary/40 group-hover:-translate-y-1 group-hover:shadow-md ${dims.circle} ${className}`}
+      className={`relative shrink-0 aspect-square rounded-full overflow-hidden bg-[#F2F4F7] ring-1 ring-gray-200/90 shadow-sm flex items-center justify-center transition-all duration-300 group-hover:bg-gray-100 group-hover:ring-primary/40 group-hover:-translate-y-1 group-hover:shadow-md ${dims.circle} ${className}`}
     >
       {resolvedSrc && !imgFailed ? (
         <img
