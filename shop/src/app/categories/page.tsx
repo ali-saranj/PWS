@@ -84,37 +84,39 @@ export default async function CategoriesPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {roots.map((root) => (
-            <div
-              key={root.id}
-              className="group bg-white rounded-3xl p-6 border border-gray-100 shadow-sm hover:shadow-md hover:border-gray-200/80 transition-all flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center gap-4 mb-5">
-                  <CategoryMedallion
-                    slug={root.slug}
-                    nameFa={root.nameFa}
-                    size="md"
-                  />
-                  <div className="min-w-0">
-                    <h2 className="text-lg font-extrabold text-gray-900 group-hover:text-primary transition-colors">
+        <div className="bg-white rounded-3xl border border-gray-100/90 shadow-sm p-6 sm:p-8">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
+            {roots.map((root) => {
+              const rootHref = root.slug
+                ? `/products?categorySlug=${encodeURIComponent(root.slug)}`
+                : `/products?categoryId=${root.id}`;
+
+              return (
+                <div
+                  key={root.id}
+                  className="group flex flex-col items-center text-center"
+                >
+                  <Link
+                    href={rootHref}
+                    className="flex flex-col items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-2xl p-1"
+                  >
+                    <CategoryMedallion
+                      slug={root.slug}
+                      nameFa={root.nameFa}
+                      size="lg"
+                    />
+                    <h2 className="mt-3.5 text-sm sm:text-base font-extrabold text-gray-900 group-hover:text-primary transition-colors">
                       {root.nameFa}
                     </h2>
                     {root.nameEn && (
-                      <span className="text-xs text-gray-400 font-medium block mt-0.5">
+                      <span className="text-xs text-gray-400 font-medium mt-0.5">
                         {root.nameEn}
                       </span>
                     )}
-                  </div>
-                </div>
+                  </Link>
 
-                {root.children.length > 0 && (
-                  <div className="mb-6">
-                    <span className="text-xs font-semibold text-gray-400 block mb-2">
-                      زیردسته‌ها:
-                    </span>
-                    <div className="flex flex-wrap gap-2">
+                  {root.children.length > 0 && (
+                    <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                       {root.children.map((child) => (
                         <Link
                           key={child.id}
@@ -123,29 +125,25 @@ export default async function CategoriesPage() {
                               ? `/products?categorySlug=${encodeURIComponent(child.slug)}`
                               : `/products?categoryId=${child.id}`
                           }
-                          className="text-xs px-3 py-1.5 rounded-xl bg-gray-50 hover:bg-primary/10 hover:text-primary text-gray-700 transition-colors border border-gray-100"
+                          className="text-xs px-2.5 py-1 rounded-full bg-gray-50 hover:bg-primary/10 hover:text-primary text-gray-600 transition-colors border border-gray-100"
                         >
                           {child.nameFa}
                         </Link>
                       ))}
                     </div>
-                  </div>
-                )}
-              </div>
+                  )}
 
-              <Link
-                href={
-                  root.slug
-                    ? `/products?categorySlug=${encodeURIComponent(root.slug)}`
-                    : `/products?categoryId=${root.id}`
-                }
-                className="mt-2 inline-flex items-center justify-between w-full px-4 py-2.5 rounded-xl bg-gray-50 hover:bg-primary/10 text-gray-700 hover:text-primary transition-colors text-xs font-semibold"
-              >
-                <span>مشاهده همه محصولات {root.nameFa}</span>
-                <ChevronLeft className="w-4 h-4" />
-              </Link>
-            </div>
-          ))}
+                  <Link
+                    href={rootHref}
+                    className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary-dark hover:text-primary transition-colors"
+                  >
+                    <span>مشاهده همه محصولات {root.nameFa}</span>
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>

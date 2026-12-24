@@ -20,6 +20,7 @@ describe('CategoryCard & CategoryMedallion', () => {
 
     const img = screen.getByRole('img', { name: 'سوسیس و کالباس' });
     expect(img).toHaveAttribute('src', '/images/categories/sausages-deli-meats.png');
+    expect(img.parentElement).toHaveClass('rounded-full', 'overflow-hidden', 'aspect-square');
     expect(screen.getByText('سوسیس و کالباس')).toBeInTheDocument();
   });
 

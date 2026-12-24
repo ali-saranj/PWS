@@ -18,18 +18,18 @@ const sizeClasses: Record<
   { circle: string; img: string; icon: string }
 > = {
   sm: {
-    circle: 'w-16 h-16',
-    img: 'w-[86%] h-[86%]',
+    circle: 'w-16 h-16 p-2',
+    img: 'w-full h-full',
     icon: 'w-7 h-7',
   },
   md: {
-    circle: 'w-20 h-20 sm:w-24 sm:h-24',
-    img: 'w-[88%] h-[88%]',
+    circle: 'w-24 h-24 sm:w-28 sm:h-28 p-2.5 sm:p-3',
+    img: 'w-full h-full',
     icon: 'w-9 h-9',
   },
   lg: {
-    circle: 'w-[84px] h-[84px] sm:w-[100px] sm:h-[100px] lg:w-[108px] lg:h-[108px]',
-    img: 'w-[90%] h-[90%]',
+    circle: 'w-[88px] h-[88px] sm:w-[104px] sm:h-[104px] lg:w-[112px] lg:h-[112px] p-2.5 sm:p-3',
+    img: 'w-full h-full',
     icon: 'w-9 h-9 sm:w-10 sm:h-10',
   },
 };
@@ -57,7 +57,7 @@ export const CategoryMedallion: React.FC<CategoryMedallionProps> = ({
 
   return (
     <div
-      className={`relative shrink-0 rounded-full bg-[#F3F4F6] flex items-center justify-center transition-all duration-300 group-hover:bg-gray-200/75 group-hover:-translate-y-1 group-hover:shadow-sm ${dims.circle} ${className}`}
+      className={`relative shrink-0 aspect-square rounded-full overflow-hidden bg-[#F2F4F7] ring-1 ring-gray-200/90 shadow-sm flex items-center justify-center transition-all duration-300 group-hover:bg-gray-100 group-hover:ring-primary/40 group-hover:-translate-y-1 group-hover:shadow-md ${dims.circle} ${className}`}
     >
       {resolvedSrc && !imgFailed ? (
         <img
