@@ -10,6 +10,9 @@ export interface PromoTileData {
   ctaText: string;
   href: string;
   bgGradient: string;
+  overlayGradient: string;
+  vignetteGradient: string;
+  backgroundImageSrc?: string;
   badgeBg: string;
   textColor: string;
   icon: 'flame' | 'shield' | 'tag';
@@ -24,6 +27,9 @@ export const DEFAULT_PROMO_TILES: PromoTileData[] = [
     ctaText: 'مشاهده و خرید',
     href: '/products?categorySlug=sausage-hotdog',
     bgGradient: 'from-rose-600 via-rose-700 to-rose-900',
+    overlayGradient: 'from-rose-900/92 via-rose-800/80 to-rose-700/60',
+    vignetteGradient: 'from-rose-950/45 via-transparent to-rose-900/20',
+    backgroundImageSrc: '/images/promo-sausage-banner.jpg',
     badgeBg: 'bg-white/20 text-white border-white/30',
     textColor: 'text-rose-100',
     icon: 'flame',
@@ -36,6 +42,9 @@ export const DEFAULT_PROMO_TILES: PromoTileData[] = [
     ctaText: 'مشاهده پنیرها',
     href: '/products?categorySlug=dairy-cheese',
     bgGradient: 'from-emerald-600 via-emerald-700 to-teal-800',
+    overlayGradient: 'from-emerald-900/92 via-emerald-800/80 to-teal-700/60',
+    vignetteGradient: 'from-emerald-950/45 via-transparent to-emerald-900/20',
+    backgroundImageSrc: '/images/promo-cheese-banner.jpg',
     badgeBg: 'bg-emerald-500/30 text-emerald-100 border-emerald-400/30',
     textColor: 'text-emerald-100',
     icon: 'shield',
@@ -48,6 +57,9 @@ export const DEFAULT_PROMO_TILES: PromoTileData[] = [
     ctaText: 'خرید مزه‌جات',
     href: '/products?categorySlug=pickles',
     bgGradient: 'from-amber-500 via-amber-600 to-amber-700',
+    overlayGradient: 'from-amber-800/92 via-amber-700/80 to-amber-600/60',
+    vignetteGradient: 'from-amber-950/45 via-transparent to-amber-900/20',
+    backgroundImageSrc: '/images/promo-condiments-banner.jpg',
     badgeBg: 'bg-white/20 text-white border-white/30',
     textColor: 'text-amber-100',
     icon: 'tag',
@@ -68,8 +80,30 @@ export const PromoTiles: React.FC<PromoTilesProps> = ({
           return (
             <div
               key={tile.id}
-              className={`relative overflow-hidden rounded-2xl bg-gradient-to-br ${tile.bgGradient} p-6 text-white shadow-md hover:shadow-lg transition-all duration-300 flex flex-col justify-between min-h-[190px]`}
+              className={`group relative overflow-hidden rounded-2xl bg-gradient-to-br ${tile.bgGradient} p-6 text-white shadow-md hover:shadow-lg transition-all duration-300 flex flex-col justify-between min-h-[190px]`}
             >
+              {/* Appetizing category background image */}
+              {tile.backgroundImageSrc && (
+                <img
+                  src={tile.backgroundImageSrc}
+                  alt=""
+                  aria-hidden="true"
+                  data-testid={`promo-tile-bg-image-${tile.id}`}
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover object-center opacity-55 scale-[1.02] group-hover:scale-105 transition-transform duration-500 pointer-events-none select-none"
+                />
+              )}
+
+              {/* RTL-aware colored brand gradient scrim for crisp text legibility */}
+              <div
+                data-testid={`promo-tile-overlay-${tile.id}`}
+                className={`absolute inset-0 bg-gradient-to-l ${tile.overlayGradient} pointer-events-none`}
+              />
+              <div
+                className={`absolute inset-0 bg-gradient-to-t ${tile.vignetteGradient} pointer-events-none`}
+              />
+
               {/* Decorative shapes */}
               <div className="absolute -left-10 -bottom-10 w-32 h-32 bg-white/10 rounded-full blur-xl pointer-events-none" />
               <div className="absolute right-0 -top-8 w-24 h-24 bg-black/10 rounded-full blur-lg pointer-events-none" />
