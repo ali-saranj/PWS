@@ -84,7 +84,7 @@ export default async function CategoriesPage() {
           </Link>
         </div>
       ) : (
-        <div className="bg-white rounded-3xl border border-gray-100/90 shadow-sm p-6 sm:p-8">
+        <div className="bg-transparent py-2">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
             {roots.map((root) => {
               const rootHref = root.slug
