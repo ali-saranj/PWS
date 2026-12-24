@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import HomePage, { metadata } from './page';
 import { useCartStore } from '@/lib/cartStore';
 
@@ -46,28 +46,31 @@ describe('HomePage', () => {
     );
   });
 
-  it('renders all category circles with proper labels and links to /products', () => {
+  it('renders all category circles with proper labels, medallion images, and links', () => {
     render(<HomePage />);
     const expectedCategories = [
-      'سوسیس و هات‌داگ',
-      'کالباس و ژامبون',
-      'خیارشور و ترشیجات',
+      'خیارشور',
+      'ترشیجات',
+      'زیتون',
+      'رب گوجه',
+      'پنیر',
+      'ذرت',
+      'سیب‌زمینی نیمه‌آماده',
       'سس و چاشنی',
-      'نان ساندویچی',
-      'چیپس و تنقلات',
-      'کنسروجات',
-      'لبنیات و پنیر',
+      'سوسیس و کالباس',
     ];
 
     expectedCategories.forEach((cat) => {
       expect(screen.getByText(cat)).toBeInTheDocument();
+      expect(screen.getByRole('img', { name: cat })).toBeInTheDocument();
     });
 
-    const allCategoriesLink = screen.getByRole('link', { name: /مشاهده تمام دسته‌ها/i });
-    expect(allCategoriesLink).toHaveAttribute('href', '/products');
+    const categorySection = screen.getByRole('region', { name: 'دسته‌بندی‌های اصلی' });
+    const allCategoriesLink = within(categorySection).getByRole('link', { name: /مشاهده همه/i });
+    expect(allCategoriesLink).toHaveAttribute('href', '/categories');
 
-    const sausageCircleLink = screen.getByRole('link', { name: /^سوسیس و هات‌داگ$/i });
-    expect(sausageCircleLink).toHaveAttribute('href', '/products?categorySlug=sausage-hotdog');
+    const sausageCircleLink = within(categorySection).getByRole('link', { name: /سوسیس و کالباس/i });
+    expect(sausageCircleLink).toHaveAttribute('href', '/products?categorySlug=sausages-deli-meats');
   });
 
   it('renders promotional tiles with titles, discount badges, and links to /products', () => {

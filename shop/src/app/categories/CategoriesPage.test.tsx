@@ -30,6 +30,16 @@ describe('CategoriesPage', () => {
     expect(screen.getByText('سوسیس و کالباس')).toBeInTheDocument();
     expect(screen.getByText('لبنیات و پنیر')).toBeInTheDocument();
 
+    // Check redesigned circular medallion images render for mapped slugs
+    expect(screen.getByRole('img', { name: 'سوسیس و کالباس' })).toHaveAttribute(
+      'src',
+      '/images/categories/sausages-deli-meats.png'
+    );
+    expect(screen.getByRole('img', { name: 'لبنیات و پنیر' })).toHaveAttribute(
+      'src',
+      '/images/categories/cheese.png'
+    );
+
     // Check subcategories are rendered
     expect(screen.getByText('سوسیس هات‌داگ')).toBeInTheDocument();
     expect(screen.getByText('ژامبون بوقلمون')).toBeInTheDocument();

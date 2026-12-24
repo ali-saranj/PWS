@@ -4,51 +4,18 @@ import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  UtensilsCrossed,
-  Flame,
-  Beef,
-  Apple,
-  Salad,
-  Sandwich,
-  Cookie,
-  Package,
-  Milk,
-  Drumstick,
-  Layers,
   SlidersHorizontal,
   PackageOpen,
   ChevronLeft,
   RotateCcw,
-  type LucideIcon,
 } from 'lucide-react';
+import { CategoryMedallion } from '@/components/CategoryCard';
 import { ProductCard, ProductData as CatalogProduct } from '@/components/ProductCard';
 import { FilterSidebar, FilterState } from '@/components/FilterSidebar';
 import { SortDropdown, SortOptionKey } from '@/components/SortDropdown';
 import { toPersianDigits } from '@/lib/format';
 import type { CategoryDetail, CategoryItem, BrandItem, ProductSummary } from '@/lib/serverCatalog';
 import { api } from '@/lib/api';
-
-const categoryIconMap: Record<string, LucideIcon> = {
-  'sausages-hotdogs': Flame,
-  'sausage-hotdog': Flame,
-  'turkey-ham': Drumstick,
-  'cold-cuts-deli': UtensilsCrossed,
-  'ham-coldcuts': UtensilsCrossed,
-  'sausages-coldcuts': Flame,
-  'beef-ham': Beef,
-  'pickles-condiments': Apple,
-  'pickles': Apple,
-  'sauces': Salad,
-  'sauces-condiments': Salad,
-  'sandwich-bread': Sandwich,
-  'bread': Sandwich,
-  'chips-snacks': Cookie,
-  'snacks-chips': Cookie,
-  'canned-goods': Package,
-  'canned-food': Package,
-  'dairy-cheese': Milk,
-  'dairy': Milk,
-};
 
 interface CategoryShowcaseContentProps {
   category: CategoryDetail;
@@ -76,8 +43,6 @@ export default function CategoryShowcaseContent({
     minPrice: null,
     maxPrice: null,
   });
-
-  const IconComponent = categoryIconMap[category.slug] || Layers;
 
   // Refresh products from client API if initialProducts was empty
   useEffect(() => {
@@ -294,9 +259,12 @@ export default function CategoryShowcaseContent({
       <div className="bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent rounded-3xl p-6 sm:p-8 mb-8 border border-emerald-100/50">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-white shadow-sm border border-emerald-100 flex items-center justify-center text-primary">
-              <IconComponent className="w-8 h-8" />
-            </div>
+            <CategoryMedallion
+              slug={category.slug}
+              nameFa={category.nameFa}
+              size="md"
+              className="bg-white/95 shadow-sm ring-1 ring-gray-100"
+            />
             <div>
               <div className="flex items-center gap-3">
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">
