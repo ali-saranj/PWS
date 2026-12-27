@@ -59,6 +59,79 @@ describe('ProfilePage (Customer Portal Hub)', () => {
     expect(screen.getByRole('button', { name: /ارسال کد تایید/i })).toBeInTheDocument();
   });
 
+  it('advances to OTP entry step after submitting phone number, preserves OTP step on error, and completes login', async () => {
+    global.fetch = vi.fn().mockImplementation((url: string, options?: RequestInit) => {
+      if (url.includes('/api/shop/auth/me')) {
+        return Promise.resolve(mockResponse({ error: 'UNAUTHORIZED' }, 401));
+      }
+      if (url.includes('/api/shop/auth/otp')) {
+        return Promise.resolve(mockResponse({ success: true }, 200));
+      }
+      if (url.includes('/api/shop/auth/verify')) {
+        const body = JSON.parse((options?.body as string) || '{}');
+        if (body.code === '00000') {
+          return Promise.resolve(
+            mockResponse({ message: 'کد تایید اشتباه است' }, 400)
+          );
+        }
+        return Promise.resolve(
+          mockResponse(
+            {
+              id: 42,
+              mobile: '09121234567',
+              firstName: 'علی',
+              lastName: 'رضایی',
+              email: null,
+            },
+            200
+          )
+        );
+      }
+      if (url.includes('/api/shop/customer/orders')) {
+        return Promise.resolve(mockResponse([]));
+      }
+      return Promise.resolve(mockResponse({}));
+    });
+
+    render(<ProfilePage />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /ورود یا ثبت‌نام/i })).toBeInTheDocument();
+    });
+
+    // Open QuickAuthModal
+    fireEvent.click(screen.getByRole('button', { name: /ورود یا ثبت‌نام/i }));
+
+    // Enter mobile number and submit
+    const mobileInput = screen.getByPlaceholderText('۰۹۱۲۳۴۵۶۷۸۹');
+    fireEvent.change(mobileInput, { target: { value: '09121234567' } });
+    fireEvent.click(screen.getByRole('button', { name: /ارسال کد تایید/i }));
+
+    // Should advance to OTP entry step rather than resetting to mobile step
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText('کد ۵ رقمی')).toBeInTheDocument();
+    });
+    expect(screen.getByText(/۰۹۱۲۱۲۳۴۵۶۷/)).toBeInTheDocument();
+
+    // Submitting an invalid OTP should stay on OTP step and show the error
+    const otpInput = screen.getByPlaceholderText('کد ۵ رقمی');
+    fireEvent.change(otpInput, { target: { value: '00000' } });
+    fireEvent.click(screen.getByRole('button', { name: /تایید و ادامه/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('کد تایید اشتباه است')).toBeInTheDocument();
+    });
+    expect(screen.getByPlaceholderText('کد ۵ رقمی')).toBeInTheDocument();
+
+    // Submitting a valid OTP should authenticate and show profile hub
+    fireEvent.change(otpInput, { target: { value: '12345' } });
+    fireEvent.click(screen.getByRole('button', { name: /تایید و ادامه/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('علی رضایی')).toBeInTheDocument();
+    });
+  });
+
   it('renders authenticated customer summary card and default active OrdersTab', async () => {
     useAuthStore.setState({
       customer: {

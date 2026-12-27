@@ -29,8 +29,8 @@ export default function ProfilePage() {
     checkAuth();
   }, [checkAuth]);
 
-  // Loading state while checking auth
-  if (isLoading && !customer) {
+  // Loading state while checking auth (never unmount an open auth modal)
+  if (isLoading && !customer && !isAuthModalOpen) {
     return (
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 flex justify-center items-center min-h-[400px] font-vazirmatn">
         <div className="flex flex-col items-center gap-3 text-gray-500">

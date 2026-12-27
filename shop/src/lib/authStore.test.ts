@@ -70,3 +70,45 @@ describe('authStore - checkAuth', () => {
     expect(useAuthStore.getState().isAuthenticated).toBe(true);
   });
 });
+
+describe('authStore - OTP actions loading state', () => {
+  beforeEach(() => {
+    useAuthStore.setState({
+      customer: null,
+      isAuthenticated: false,
+      isLoading: false,
+      error: null,
+    });
+    vi.restoreAllMocks();
+  });
+
+  it('does not toggle session isLoading while sendOtp is in flight', async () => {
+    let observedIsLoadingDuringRequest: boolean | null = null;
+    vi.spyOn(api, 'post').mockImplementationOnce(async () => {
+      observedIsLoadingDuringRequest = useAuthStore.getState().isLoading;
+      return {};
+    });
+
+    const result = await useAuthStore.getState().sendOtp('09121112233');
+
+    expect(result).toEqual({ success: true });
+    expect(observedIsLoadingDuringRequest).toBe(false);
+    expect(useAuthStore.getState().isLoading).toBe(false);
+  });
+
+  it('does not toggle session isLoading while verifyOtp is in flight', async () => {
+    let observedIsLoadingDuringRequest: boolean | null = null;
+    const mockCustomer = { id: 7, mobile: '09121112233', firstName: 'سارا', lastName: 'احمدی' };
+    vi.spyOn(api, 'post').mockImplementationOnce(async () => {
+      observedIsLoadingDuringRequest = useAuthStore.getState().isLoading;
+      return mockCustomer;
+    });
+
+    const result = await useAuthStore.getState().verifyOtp('09121112233', '12345');
+
+    expect(result).toEqual({ success: true, customer: mockCustomer });
+    expect(observedIsLoadingDuringRequest).toBe(false);
+    expect(useAuthStore.getState().isLoading).toBe(false);
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+  });
+});

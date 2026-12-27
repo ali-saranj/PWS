@@ -70,22 +70,21 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   sendOtp: async (mobile: string) => {
-    set({ isLoading: true, error: null });
+    set({ error: null });
     const cleanMobile = toEnglishDigits(mobile).trim();
     try {
       await api.post('/api/shop/auth/otp', { mobile: cleanMobile });
-      set({ isLoading: false });
       return { success: true };
     } catch (err: any) {
       const msg =
         err?.data?.message || err?.message || 'خطا در ارسال کد تایید. لطفا دوباره تلاش کنید.';
-      set({ isLoading: false, error: msg });
+      set({ error: msg });
       return { success: false, error: msg };
     }
   },
 
   verifyOtp: async (mobile: string, code: string) => {
-    set({ isLoading: true, error: null });
+    set({ error: null });
     const cleanMobile = toEnglishDigits(mobile).trim();
     const cleanCode = toEnglishDigits(code).trim();
     try {
@@ -96,14 +95,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({
         customer,
         isAuthenticated: true,
-        isLoading: false,
         error: null,
       });
       return { success: true, customer };
     } catch (err: any) {
       const msg =
         err?.data?.message || err?.message || 'کد تایید وارد شده نامعتبر یا منقضی شده است.';
-      set({ isLoading: false, error: msg });
+      set({ error: msg });
       return { success: false, error: msg };
     }
   },
