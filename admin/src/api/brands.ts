@@ -38,3 +38,11 @@ export function useUploadBrandLogo() {
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   })
 }
+
+export function useDeleteBrandLogo() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => apiFetch<BrandDto>(`/api/admin/brands/${id}/logo`, { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+  })
+}

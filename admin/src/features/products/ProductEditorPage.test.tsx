@@ -8,8 +8,8 @@ import { server } from '../../test/server'
 
 const owner = { id: 1, username: 'owner', fullName: 'Main Owner', role: 'OWNER' as const }
 const categories: CategoryDto[] = [
-  { id: 1, parentId: null, nameFa: 'مکمل', nameEn: 'Supplements', slug: 'supplements', sortOrder: 0, active: true },
-  { id: 2, parentId: 1, nameFa: 'پروتئین', nameEn: 'Protein', slug: 'protein', sortOrder: 0, active: true },
+  { id: 1, parentId: null, nameFa: 'مکمل', nameEn: 'Supplements', slug: 'supplements', imageUrl: null, sortOrder: 0, active: true },
+  { id: 2, parentId: 1, nameFa: 'پروتئین', nameEn: 'Protein', slug: 'protein', imageUrl: null, sortOrder: 0, active: true },
 ]
 const brands: BrandDto[] = [{ id: 7, nameFa: 'اپتیموم', nameEn: 'Optimum', slug: 'optimum', logoUrl: null, active: true }]
 

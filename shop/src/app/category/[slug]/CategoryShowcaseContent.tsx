@@ -262,6 +262,7 @@ export default function CategoryShowcaseContent({
             <CategoryMedallion
               slug={category.slug}
               nameFa={category.nameFa}
+              imageUrl={category.imageUrl}
               size="md"
               className="bg-white/95 shadow-sm ring-1 ring-gray-100"
             />

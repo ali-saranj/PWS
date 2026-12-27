@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import HeroBanner from '@/components/HeroBanner';
-import CategoryCircles, { DEFAULT_CATEGORIES } from '@/components/CategoryCircles';
+import CategoryCircles, { type CategoryItem } from '@/components/CategoryCircles';
 import PromoTiles from '@/components/PromoTiles';
 import SpecialOffersCarousel, {
   DEFAULT_SPECIAL_OFFERS,
@@ -23,13 +23,15 @@ interface HomeCatalogResponse {
     nameEn?: string;
     slug: string;
     icon?: string;
+    imageUrl?: string | null;
   }>;
   specialOffers?: ProductItem[];
   popularProducts?: PopularProductItem[];
 }
 
 export default function HomePageClient() {
-  const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
+  const [categories, setCategories] = useState<CategoryItem[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [specialOffers, setSpecialOffers] = useState<ProductItem[]>(DEFAULT_SPECIAL_OFFERS);
   const [popularProducts, setPopularProducts] = useState<PopularProductItem[]>(
     DEFAULT_POPULAR_PRODUCTS
@@ -45,12 +47,13 @@ export default function HomePageClient() {
         const data: HomeCatalogResponse = await res.json();
         if (!isMounted) return;
 
-        if (data.categories && data.categories.length > 0) {
+        if (Array.isArray(data.categories)) {
           setCategories(
             data.categories.map((c) => ({
               id: c.id,
               nameFa: c.nameFa || c.title || '',
               slug: c.slug,
+              imageUrl: c.imageUrl ?? null,
             }))
           );
         }
@@ -63,7 +66,11 @@ export default function HomePageClient() {
           setPopularProducts(data.popularProducts);
         }
       } catch {
-        // Graceful fallback to rich defaults when offline, in tests, or if backend is not yet populated
+        // Ignore network errors when offline or in tests
+      } finally {
+        if (isMounted) {
+          setCategoriesLoading(false);
+        }
       }
     }
 
@@ -80,7 +87,7 @@ export default function HomePageClient() {
       <HeroBanner />
 
       {/* 2. Category Circles */}
-      <CategoryCircles categories={categories} />
+      <CategoryCircles categories={categories} loading={categoriesLoading} />
 
       {/* 3. Promotional Tiles */}
       <PromoTiles />

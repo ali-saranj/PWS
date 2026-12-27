@@ -30,6 +30,9 @@ public class Category {
     @Column(name = "parent_id")
     private Long parentId;
 
+    @Column(name = "image_path", length = 255)
+    private String imagePath;
+
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
 
@@ -106,6 +109,14 @@ public class Category {
 
     public Long getParentId() {
         return parentId;
+    }
+
+    public String getImagePath() {
+        return imagePath;
+    }
+
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
     }
 
     public int getSortOrder() {

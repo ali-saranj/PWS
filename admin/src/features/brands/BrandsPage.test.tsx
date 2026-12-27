@@ -121,6 +121,51 @@ describe('BrandsPage', () => {
       seoContentFa: 'متن برند',
     })
   })
+
+  it('removes a brand logo from the table row and supports staged upload/remove in BrandDialog', async () => {
+    let rowDeleted = false
+    let dialogUploadedId: string | undefined
+    let dialogDeletedId: string | undefined
+    const brandWithLogo: BrandDto = { ...brand, logoUrl: '/media/brands/7/logo.webp' }
+    server.use(
+      http.get('/api/admin/brands', () => HttpResponse.json([brandWithLogo])),
+      http.delete('/api/admin/brands/:id/logo', ({ params }) => {
+        if (dialogUploadedId) {
+          dialogDeletedId = String(params.id)
+        } else {
+          rowDeleted = true
+        }
+        return HttpResponse.json({ ...brandWithLogo, logoUrl: null })
+      }),
+      http.post('/api/admin/brands', () => HttpResponse.json({ ...brand, id: 12 }, { status: 201 })),
+      http.post('/api/admin/brands/:id/logo', ({ params }) => {
+        dialogUploadedId = String(params.id)
+        return HttpResponse.json({ ...brand, id: 12, logoUrl: '/media/brands/12/logo.webp' })
+      }),
+      http.put('/api/admin/brands/7', () => HttpResponse.json(brandWithLogo)),
+    )
+    renderRoutes('/brands', owner)
+    const { within, waitFor } = await import('@testing-library/react')
+    await userEvent.click(await screen.findByRole('button', { name: /Remove logo: اپتیموم/ }))
+    await waitFor(() => expect(rowDeleted).toBe(true))
+
+    // Create brand with staged logo
+    await userEvent.click(screen.getByRole('button', { name: 'Add brand' }))
+    const createDialog = await screen.findByRole('dialog')
+    await userEvent.type(within(createDialog).getByLabelText('Persian name'), 'سروش')
+    await userEvent.type(within(createDialog).getByLabelText('Slug'), 'soroush')
+    const file = new File(['png'], 'soroush.png', { type: 'image/png' })
+    await userEvent.upload(within(createDialog).getByTestId('entity-image-input'), file)
+    await userEvent.click(within(createDialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(dialogUploadedId).toBe('12'))
+
+    // Edit brand and remove logo inside dialog
+    await userEvent.click(screen.getByRole('button', { name: /Edit: اپتیموم/ }))
+    const editDialog = await screen.findByRole('dialog')
+    await userEvent.click(within(editDialog).getByRole('button', { name: 'Remove logo' }))
+    await userEvent.click(within(editDialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(dialogDeletedId).toBe('7'))
+  })
 })
 
 async function vi_waitFor(cond: () => boolean) {

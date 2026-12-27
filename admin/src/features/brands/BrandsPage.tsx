@@ -1,6 +1,7 @@
 import AddIcon from '@mui/icons-material/Add'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
+import HideImageIcon from '@mui/icons-material/HideImage'
 import UploadIcon from '@mui/icons-material/Upload'
 import {
   Avatar, Button, Card, CardContent, Chip, CircularProgress, IconButton, Stack, Table, TableBody, TableCell,
@@ -8,19 +9,19 @@ import {
 } from '@mui/material'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useBrands, useDeleteBrand, useUploadBrandLogo } from '../../api/brands'
+import { useBrands, useDeleteBrand, useDeleteBrandLogo, useUploadBrandLogo } from '../../api/brands'
 import type { BrandDto } from '../../api/types'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { MAX_IMAGE_BYTES } from '../../components/EntityImageField'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { BrandDialog } from './BrandDialog'
-
-const MAX_LOGO_BYTES = 5 * 1024 * 1024
 
 export default function BrandsPage() {
   const { t } = useTranslation()
   const { data, isLoading, error } = useBrands()
   const del = useDeleteBrand()
   const upload = useUploadBrandLogo()
+  const removeLogo = useDeleteBrandLogo()
   const [dialog, setDialog] = useState<{ brand: BrandDto | null } | null>(null)
   const [toDelete, setToDelete] = useState<BrandDto | null>(null)
   const [localError, setLocalError] = useState<string | null>(null)
@@ -29,8 +30,9 @@ export default function BrandsPage() {
     if (!file) return
     setLocalError(null)
     upload.reset()
+    removeLogo.reset()
     del.reset()
-    if (file.size > MAX_LOGO_BYTES) {
+    if (file.size > MAX_IMAGE_BYTES) {
       setLocalError(t('brands.fileTooLarge'))
       return
     }
@@ -47,7 +49,9 @@ export default function BrandsPage() {
           </Button>
         </Stack>
         <Stack spacing={1} sx={{ mb: 1 }}>
-          <ErrorAlert error={error ?? del.error ?? upload.error ?? (localError ? new Error(localError) : null)} />
+          <ErrorAlert
+            error={error ?? del.error ?? upload.error ?? removeLogo.error ?? (localError ? new Error(localError) : null)}
+          />
         </Stack>
         {isLoading && <CircularProgress aria-label={t('common.loading')} />}
         {data && data.length === 0 && <Typography color="text.secondary">{t('common.empty')}</Typography>}
@@ -79,7 +83,11 @@ export default function BrandsPage() {
                   </TableCell>
                   <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
                     <Tooltip title={t('brands.uploadLogo')}>
-                      <IconButton component="label" aria-label={`${t('brands.uploadLogo')}: ${b.nameFa}`} disabled={upload.isPending}>
+                      <IconButton
+                        component="label"
+                        aria-label={`${t('brands.uploadLogo')}: ${b.nameFa}`}
+                        disabled={upload.isPending || removeLogo.isPending}
+                      >
                         <UploadIcon fontSize="small" />
                         <input
                           hidden
@@ -93,6 +101,22 @@ export default function BrandsPage() {
                         />
                       </IconButton>
                     </Tooltip>
+                    {b.logoUrl && (
+                      <Tooltip title={t('brands.removeLogo')}>
+                        <IconButton
+                          aria-label={`${t('brands.removeLogo')}: ${b.nameFa}`}
+                          disabled={upload.isPending || removeLogo.isPending}
+                          onClick={() => {
+                            setLocalError(null)
+                            upload.reset()
+                            del.reset()
+                            removeLogo.mutate(b.id)
+                          }}
+                        >
+                          <HideImageIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    )}
                     <Tooltip title={t('common.edit')}>
                       <IconButton aria-label={`${t('common.edit')}: ${b.nameFa}`} onClick={() => setDialog({ brand: b })}>
                         <EditIcon fontSize="small" />
@@ -122,6 +146,7 @@ export default function BrandsPage() {
         onConfirm={() => {
           if (!toDelete) return
           upload.reset()
+          removeLogo.reset()
           setLocalError(null)
           del.mutate(toDelete.id, { onSettled: () => setToDelete(null) })
         }}

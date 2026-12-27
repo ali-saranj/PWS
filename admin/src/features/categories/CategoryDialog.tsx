@@ -4,9 +4,10 @@ import {
 import { useRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { useSaveCategory } from '../../api/categories'
+import { useDeleteCategoryImage, useSaveCategory, useUploadCategoryImage } from '../../api/categories'
 import { ApiError } from '../../api/client'
 import type { CategoryDto } from '../../api/types'
+import { EntityImageField } from '../../components/EntityImageField'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { LocalizedNumberField } from '../../components/LocalizedNumberField'
 import { SeoFieldsSection, type SeoFormFields } from '../../components/SeoFieldsSection'
@@ -37,7 +38,12 @@ interface Props {
 export function CategoryDialog({ category, defaultParentId = null, all, onClose }: Props) {
   const { t } = useTranslation()
   const save = useSaveCategory()
+  const uploadImage = useUploadCategoryImage()
+  const deleteImage = useDeleteCategoryImage()
   const [formError, setFormError] = useState<unknown>(null)
+  const [imageError, setImageError] = useState<string | null>(null)
+  const [pendingFile, setPendingFile] = useState<File | null>(null)
+  const [removeExisting, setRemoveExisting] = useState(false)
   const slugTouched = useRef(category != null)
   const excluded = category ? descendantIds(all, category.id) : new Set<number>()
 
@@ -57,11 +63,13 @@ export function CategoryDialog({ category, defaultParentId = null, all, onClose 
   })
 
   const maxLen = (max: number) => ({ value: max, message: t('validation.maxLength', { max }) })
+  const busy = save.isPending || uploadImage.isPending || deleteImage.isPending
 
   const onSubmit = handleSubmit(async (v) => {
     setFormError(null)
+    setImageError(null)
     try {
-      await save.mutateAsync({
+      const saved = await save.mutateAsync({
         id: category?.id,
         body: {
           nameFa: v.nameFa.trim(),
@@ -76,6 +84,11 @@ export function CategoryDialog({ category, defaultParentId = null, all, onClose 
           seoContentFa: v.seoContentFa.trim() || null,
         },
       })
+      if (pendingFile) {
+        await uploadImage.mutateAsync({ id: saved.id, file: pendingFile })
+      } else if (removeExisting && category?.imageUrl) {
+        await deleteImage.mutateAsync(saved.id)
+      }
       onClose()
     } catch (e) {
       setFormError(e instanceof ApiError ? applyFieldErrors(e, setError, FIELDS) : e)
@@ -91,6 +104,32 @@ export function CategoryDialog({ category, defaultParentId = null, all, onClose 
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <ErrorAlert error={formError} />
+            <EntityImageField
+              label={t('categories.image')}
+              uploadLabel={t('categories.uploadImage')}
+              removeLabel={t('categories.removeImage')}
+              noImageLabel={t('categories.noImage')}
+              fallbackText={category?.nameFa}
+              existingUrl={category?.imageUrl ?? null}
+              pendingFile={pendingFile}
+              markedForRemoval={removeExisting}
+              variant="circular"
+              disabled={busy}
+              error={imageError}
+              tooLargeMessage={t('categories.fileTooLarge')}
+              invalidTypeMessage={t('categories.invalidType')}
+              onValidationError={(msg) => setImageError(msg)}
+              onSelectFile={(file) => {
+                setImageError(null)
+                setPendingFile(file)
+                setRemoveExisting(false)
+              }}
+              onRemove={() => {
+                setImageError(null)
+                setPendingFile(null)
+                setRemoveExisting(true)
+              }}
+            />
             <TextField
               label={t('form.nameFa')}
               {...register('nameFa', {
@@ -158,10 +197,10 @@ export function CategoryDialog({ category, defaultParentId = null, all, onClose 
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={onClose} disabled={save.isPending}>
+          <Button onClick={onClose} disabled={busy}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit" variant="contained" disabled={save.isPending}>
+          <Button type="submit" variant="contained" disabled={busy}>
             {t('common.save')}
           </Button>
         </DialogActions>

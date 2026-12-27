@@ -15,10 +15,17 @@ describe('CategoriesPage', () => {
 
   it('renders root categories with subcategory links', async () => {
     const mockCategories: serverCatalog.CategoryItem[] = [
-      { id: 1, nameFa: 'سوسیس و کالباس', slug: 'sausages-coldcuts', parentId: undefined, sortOrder: 1 },
+      {
+        id: 1,
+        nameFa: 'سوسیس و کالباس',
+        slug: 'sausages-coldcuts',
+        imageUrl: '/media/categories/1/sausage-400.webp',
+        parentId: undefined,
+        sortOrder: 1,
+      },
       { id: 2, nameFa: 'سوسیس هات‌داگ', slug: 'hotdogs', parentId: 1, sortOrder: 1 },
       { id: 3, nameFa: 'ژامبون بوقلمون', slug: 'turkey-ham', parentId: 1, sortOrder: 2 },
-      { id: 4, nameFa: 'لبنیات و پنیر', slug: 'dairy', parentId: undefined, sortOrder: 2 },
+      { id: 4, nameFa: 'لبنیات و پنیر', slug: 'dairy', imageUrl: null, parentId: undefined, sortOrder: 2 },
     ];
 
     vi.mocked(serverCatalog.fetchCategories).mockResolvedValue(mockCategories);
@@ -30,15 +37,12 @@ describe('CategoriesPage', () => {
     expect(screen.getByText('سوسیس و کالباس')).toBeInTheDocument();
     expect(screen.getByText('لبنیات و پنیر')).toBeInTheDocument();
 
-    // Check redesigned circular medallion images render for mapped slugs
+    // Dynamic medallion image renders when imageUrl is provided, and falls back to icon when null
     expect(screen.getByRole('img', { name: 'سوسیس و کالباس' })).toHaveAttribute(
       'src',
-      '/images/categories/sausages-deli-meats.png?v=2'
+      '/media/categories/1/sausage-400.webp'
     );
-    expect(screen.getByRole('img', { name: 'لبنیات و پنیر' })).toHaveAttribute(
-      'src',
-      '/images/categories/cheese.png?v=2'
-    );
+    expect(screen.queryByRole('img', { name: 'لبنیات و پنیر' })).not.toBeInTheDocument();
 
     // Check subcategories are rendered
     expect(screen.getByText('سوسیس هات‌داگ')).toBeInTheDocument();

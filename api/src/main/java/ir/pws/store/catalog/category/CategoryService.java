@@ -1,13 +1,18 @@
 package ir.pws.store.catalog.category;
 
 import ir.pws.store.audit.AuditService;
+import ir.pws.store.catalog.image.ImageProcessor;
+import ir.pws.store.catalog.image.MediaStorage;
+import ir.pws.store.catalog.image.MediaTransactions;
+import ir.pws.store.catalog.image.ProcessedImage;
 import ir.pws.store.catalog.product.ProductRepository;
 import ir.pws.store.common.error.ApiException;
 import ir.pws.store.common.error.ErrorCode;
 import ir.pws.store.common.text.Slugs;
+import ir.pws.store.config.AppProperties;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -21,17 +26,29 @@ public class CategoryService {
     private final CategoryRepository categories;
     private final AuditService audit;
     private final ProductRepository products;
+    private final ImageProcessor imageProcessor;
+    private final MediaStorage storage;
+    private final String mediaBaseUrl;
 
-    public CategoryService(CategoryRepository categories, AuditService audit, ProductRepository products) {
+    public CategoryService(
+            CategoryRepository categories,
+            AuditService audit,
+            ProductRepository products,
+            ImageProcessor imageProcessor,
+            MediaStorage storage,
+            AppProperties props) {
         this.categories = categories;
         this.audit = audit;
         this.products = products;
+        this.imageProcessor = imageProcessor;
+        this.storage = storage;
+        this.mediaBaseUrl = props.media() == null ? "/media" : props.media().baseUrl();
     }
 
     @Transactional(readOnly = true)
     public List<CategoryDto> list() {
         return categories.findAll(Sort.by("sortOrder", "id")).stream()
-                .map(CategoryDto::from)
+                .map(this::toDto)
                 .toList();
     }
 
@@ -47,7 +64,7 @@ public class CategoryService {
                 trimToNull(req.seoH1()),
                 trimToNull(req.seoContentFa()));
         Category saved = categories.saveAndFlush(category);
-        CategoryDto dto = CategoryDto.from(saved);
+        CategoryDto dto = toDto(saved);
         audit.record("CATEGORY_CREATE", ENTITY, saved.getId(), null, dto);
         return dto;
     }
@@ -59,7 +76,7 @@ public class CategoryService {
         String slug = checkSlug(req.slug(), id);
         requireParent(req.parentId());
         requireNoCycle(id, req.parentId());
-        CategoryDto before = CategoryDto.from(category);
+        CategoryDto before = toDto(category);
         category.update(req.parentId(), nameFa, trimToNull(req.nameEn()), slug, req.sortOrder(), req.active());
         category.updateSeo(
                 trimToNull(req.seoTitle()),
@@ -67,8 +84,42 @@ public class CategoryService {
                 trimToNull(req.seoH1()),
                 trimToNull(req.seoContentFa()));
         categories.saveAndFlush(category);
-        CategoryDto after = CategoryDto.from(category);
+        CategoryDto after = toDto(category);
         audit.record("CATEGORY_UPDATE", ENTITY, id, before, after);
+        return after;
+    }
+
+    @Transactional
+    public CategoryDto uploadImage(long id, byte[] bytes) {
+        Category category = find(id);
+        ProcessedImage processed = imageProcessor.process(bytes);
+        CategoryDto before = toDto(category);
+        String previous = category.getImagePath();
+        String path = "categories/" + id + "/" + UUID.randomUUID() + "-400.webp";
+        MediaTransactions.saveFiles(storage, Map.of(path, processed.thumb()));
+        category.setImagePath(path);
+        categories.saveAndFlush(category);
+        if (previous != null) {
+            MediaTransactions.deleteFilesAfterCommit(storage, List.of(previous));
+        }
+        CategoryDto after = toDto(category);
+        audit.record("CATEGORY_IMAGE_UPLOAD", ENTITY, id, before, after);
+        return after;
+    }
+
+    @Transactional
+    public CategoryDto deleteImage(long id) {
+        Category category = find(id);
+        String previous = category.getImagePath();
+        if (previous == null) {
+            return toDto(category);
+        }
+        CategoryDto before = toDto(category);
+        category.setImagePath(null);
+        categories.saveAndFlush(category);
+        MediaTransactions.deleteFilesAfterCommit(storage, List.of(previous));
+        CategoryDto after = toDto(category);
+        audit.record("CATEGORY_IMAGE_DELETE", ENTITY, id, before, after);
         return after;
     }
 
@@ -76,10 +127,14 @@ public class CategoryService {
     public void delete(long id) {
         Category category = find(id);
         assertDeletable(id);
-        CategoryDto before = CategoryDto.from(category);
+        CategoryDto before = toDto(category);
+        String previous = category.getImagePath();
         categories.delete(category);
         categories.flush();
         audit.record("CATEGORY_DELETE", ENTITY, id, before, null);
+        if (previous != null) {
+            MediaTransactions.deleteFilesAfterCommit(storage, List.of(previous));
+        }
     }
 
     /** Throws RESOURCE_IN_USE when the category cannot be removed. */
@@ -91,6 +146,10 @@ public class CategoryService {
 
     private Category find(long id) {
         return categories.findById(id).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND));
+    }
+
+    private CategoryDto toDto(Category category) {
+        return CategoryDto.from(category, mediaBaseUrl);
     }
 
     private String checkSlug(String raw, Long selfId) {

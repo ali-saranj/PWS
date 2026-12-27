@@ -50,6 +50,11 @@ public class BrandController {
         return service.uploadLogo(id, ProductImageController.bytes(file));
     }
 
+    @DeleteMapping("/{id}/logo")
+    public BrandDto deleteLogo(@PathVariable long id) {
+        return service.deleteLogo(id);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable long id) {

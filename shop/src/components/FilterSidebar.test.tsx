@@ -188,4 +188,13 @@ describe('FilterSidebar Component', () => {
 
     expect(onReset).toHaveBeenCalledTimes(1);
   });
+
+  it('does not render hard-coded default categories or brands when none are provided', () => {
+    const onChange = vi.fn();
+    render(<FilterSidebar values={defaultValues} onChange={onChange} />);
+
+    expect(screen.queryByText('آندره')).not.toBeInTheDocument();
+    expect(screen.queryByText('کاله')).not.toBeInTheDocument();
+    expect(screen.queryByText('خیارشور')).not.toBeInTheDocument();
+  });
 });

@@ -74,6 +74,12 @@
     "create": "New category",
     "parent": "Parent category",
     "noParent": "No parent (top level)",
+    "image": "Category image",
+    "uploadImage": "Upload image",
+    "removeImage": "Remove image",
+    "noImage": "No image",
+    "fileTooLarge": "The file must not exceed 5 MB.",
+    "invalidType": "Only JPEG, PNG, and WebP images are allowed.",
     "deleteTitle": "Delete category",
     "deleteMessage": "Delete the category \"{{name}}\"?"
   },
@@ -84,10 +90,12 @@
     "create": "New brand",
     "logo": "Logo",
     "uploadLogo": "Upload logo",
+    "removeLogo": "Remove logo",
     "noLogo": "No logo",
     "deleteTitle": "Delete brand",
     "deleteMessage": "Delete the brand \"{{name}}\"?",
-    "fileTooLarge": "The file must not exceed 5 MB."
+    "fileTooLarge": "The file must not exceed 5 MB.",
+    "invalidType": "Only JPEG, PNG, and WebP images are allowed."
   },
   "products": {
     "title": "Products",

@@ -106,6 +106,7 @@ export interface CategoryDto {
   nameFa: string
   nameEn: string | null
   slug: string
+  imageUrl: string | null
   sortOrder: number
   active: boolean
   seoTitle?: string | null

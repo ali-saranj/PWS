@@ -8,6 +8,7 @@ const c = (id: number, parentId: number | null, sortOrder = 0): CategoryDto => (
   nameFa: `c${id}`,
   nameEn: null,
   slug: `c${id}`,
+  imageUrl: null,
   sortOrder,
   active: true,
 })

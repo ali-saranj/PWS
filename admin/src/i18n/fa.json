@@ -74,6 +74,12 @@
     "create": "دستهٔ جدید",
     "parent": "دستهٔ والد",
     "noParent": "بدون والد (دستهٔ اصلی)",
+    "image": "تصویر دسته‌بندی",
+    "uploadImage": "بارگذاری تصویر",
+    "removeImage": "حذف تصویر",
+    "noImage": "بدون تصویر",
+    "fileTooLarge": "حجم فایل نباید بیشتر از ۵ مگابایت باشد.",
+    "invalidType": "فقط تصاویر JPEG، PNG و WebP مجاز است.",
     "deleteTitle": "حذف دسته",
     "deleteMessage": "دستهٔ «{{name}}» حذف شود؟"
   },
@@ -84,10 +90,12 @@
     "create": "برند جدید",
     "logo": "لوگو",
     "uploadLogo": "بارگذاری لوگو",
+    "removeLogo": "حذف لوگو",
     "noLogo": "بدون لوگو",
     "deleteTitle": "حذف برند",
     "deleteMessage": "برند «{{name}}» حذف شود؟",
-    "fileTooLarge": "حجم فایل نباید بیشتر از ۵ مگابایت باشد."
+    "fileTooLarge": "حجم فایل نباید بیشتر از ۵ مگابایت باشد.",
+    "invalidType": "فقط تصاویر JPEG، PNG و WebP مجاز است."
   },
   "products": {
     "title": "محصولات",

@@ -117,6 +117,26 @@ class PublicCatalogIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Public catalog endpoints expose dynamic category imageUrl")
+    void publicCatalogReturnsCategoryImageUrl() throws Exception {
+        jdbc.update("update category set image_path = 'categories/1/hero-400.webp' where id = ?", parentCategoryId);
+
+        mvc.perform(get("/api/shop/catalog/home"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.categories[?(@.slug == 'supplements')].imageUrl")
+                        .value("/media/categories/1/hero-400.webp"));
+
+        mvc.perform(get("/api/shop/catalog/categories"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.slug == 'supplements')].imageUrl")
+                        .value("/media/categories/1/hero-400.webp"));
+
+        mvc.perform(get("/api/shop/catalog/categories/supplements"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.imageUrl").value("/media/categories/1/hero-400.webp"));
+    }
+
+    @Test
     @DisplayName("GET /api/shop/catalog/products filters by category and sorts by price")
     void productsFilterAndSort() throws Exception {
         long otherCatId = jdbc.queryForObject(

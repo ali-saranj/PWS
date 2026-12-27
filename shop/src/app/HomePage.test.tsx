@@ -46,29 +46,40 @@ describe('HomePage', () => {
     );
   });
 
-  it('renders all category circles in a horizontal scroll strip with medallion images and links', () => {
+  it('renders dynamic category circles from /api/shop/catalog/home with uploaded imageUrl and hides when empty', async () => {
+    vi.spyOn(global, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        categories: [
+          {
+            id: 9,
+            nameFa: 'سوسیس و کالباس',
+            slug: 'sausages-deli-meats',
+            imageUrl: '/media/categories/9/sausages-400.webp',
+          },
+          {
+            id: 10,
+            nameFa: 'دسته بدون تصویر',
+            slug: 'no-image-cat',
+            imageUrl: null,
+          },
+        ],
+        specialOffers: [],
+        popularProducts: [],
+      }),
+    } as Response);
+
     render(<HomePage />);
-    const expectedCategories = [
-      'برگر',
-      'خیارشور',
-      'ترشیجات',
-      'زیتون',
-      'رب گوجه',
-      'پنیر',
-      'ذرت',
-      'سیب‌زمینی نیمه‌آماده',
-      'سس و چاشنی',
-      'سوسیس و کالباس',
-    ];
 
-    expectedCategories.forEach((cat) => {
-      expect(screen.getByText(cat)).toBeInTheDocument();
-      expect(screen.getByRole('img', { name: cat })).toBeInTheDocument();
-    });
-
-    const categorySection = screen.getByRole('region', { name: 'دسته‌بندی‌های اصلی' });
+    const categorySection = await screen.findByRole('region', { name: 'دسته‌بندی‌های اصلی' });
     const scrollContainer = categorySection.querySelector('[data-testid="category-scroll-strip"]');
     expect(scrollContainer).toHaveClass('flex', 'overflow-x-auto');
+
+    const img = await within(categorySection).findByRole('img', { name: 'سوسیس و کالباس' });
+    expect(img).toHaveAttribute('src', '/media/categories/9/sausages-400.webp');
+    expect(within(categorySection).getByText('دسته بدون تصویر')).toBeInTheDocument();
+    expect(within(categorySection).queryByRole('img', { name: 'دسته بدون تصویر' })).not.toBeInTheDocument();
+    expect(within(categorySection).queryByText('خیارشور')).not.toBeInTheDocument();
 
     const allCategoriesLink = within(categorySection).getByRole('link', { name: /مشاهده همه/i });
     expect(allCategoriesLink).toHaveAttribute('href', '/categories');

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Filter, X, ChevronDown, Check, SlidersHorizontal, RotateCcw } from 'lucide-react';
 import { formatToman, toPersianDigits, toLatinDigits } from '@/lib/format';
-import { DEFAULT_CATEGORIES, CategoryItem } from './home/CategoryCircles';
+import { CategoryItem } from './home/CategoryCircles';
 
 export interface FilterState {
   categoryId?: number | string | null;
@@ -22,18 +22,6 @@ export interface BrandFilterItem {
   slug?: string;
 }
 
-export const DEFAULT_BRANDS: string[] = [
-  'آندره',
-  'سولیکو',
-  'کاله',
-  '۲۰۲',
-  'بیژن',
-  'نان‌آوران',
-  'میکائیلیان',
-  'رباط',
-  'بدر',
-];
-
 export interface FilterSidebarProps {
   categories?: CategoryItem[];
   availableBrands?: (string | BrandFilterItem)[];
@@ -45,7 +33,7 @@ export interface FilterSidebarProps {
 }
 
 export const FilterSidebar: React.FC<FilterSidebarProps> = ({
-  categories = DEFAULT_CATEGORIES,
+  categories = [],
   availableBrands,
   brands,
   values,
@@ -53,7 +41,7 @@ export const FilterSidebar: React.FC<FilterSidebarProps> = ({
   onReset,
   className = '',
 }) => {
-  const brandList: (string | BrandFilterItem)[] = brands || availableBrands || DEFAULT_BRANDS;
+  const brandList: (string | BrandFilterItem)[] = brands || availableBrands || [];
 
   const [minPriceInput, setMinPriceInput] = useState(
     values.minPrice !== null && values.minPrice !== undefined ? String(values.minPrice) : ''

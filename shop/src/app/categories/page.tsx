@@ -103,6 +103,7 @@ export default async function CategoriesPage() {
                     <CategoryMedallion
                       slug={root.slug}
                       nameFa={root.nameFa}
+                      imageUrl={root.imageUrl}
                       size="lg"
                     />
                     <h2 className="mt-3.5 text-sm sm:text-base font-extrabold text-gray-900 group-hover:text-primary transition-colors">

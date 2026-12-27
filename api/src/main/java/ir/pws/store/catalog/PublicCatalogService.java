@@ -91,6 +91,7 @@ public class PublicCatalogService {
                         c.getNameEn(),
                         c.getSlug(),
                         c.getSlug(),
+                        categoryImageUrl(c),
                         c.getParentId(),
                         c.getSortOrder()))
                 .toList();
@@ -118,6 +119,7 @@ public class PublicCatalogService {
             String nameFa,
             String nameEn,
             String slug,
+            String imageUrl,
             Long parentId,
             int sortOrder,
             String seoTitle,
@@ -131,6 +133,7 @@ public class PublicCatalogService {
             String nameFa,
             String nameEn,
             String slug,
+            String imageUrl,
             Long parentId,
             int sortOrder,
             String seoTitle,
@@ -140,6 +143,10 @@ public class PublicCatalogService {
             List<CategoryBreadcrumb> breadcrumbs,
             List<PublicCategoryDto> subcategories
     ) {}
+
+    private String categoryImageUrl(Category c) {
+        return c.getImagePath() == null ? null : mediaBaseUrl + "/" + c.getImagePath();
+    }
 
     private PublicBrandDto toPublicBrandDto(Brand b) {
         String logoUrl = b.getLogoPath() == null ? null : mediaBaseUrl + "/" + b.getLogoPath();
@@ -162,6 +169,7 @@ public class PublicCatalogService {
                 c.getNameFa(),
                 c.getNameEn(),
                 c.getSlug(),
+                categoryImageUrl(c),
                 c.getParentId(),
                 c.getSortOrder(),
                 c.getSeoTitle(),
@@ -196,6 +204,7 @@ public class PublicCatalogService {
                 cat.getNameFa(),
                 cat.getNameEn(),
                 cat.getSlug(),
+                categoryImageUrl(cat),
                 cat.getParentId(),
                 cat.getSortOrder(),
                 cat.getSeoTitle(),

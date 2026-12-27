@@ -210,6 +210,52 @@ class ProductImageApiTest extends IntegrationTest {
         upload(url, TestImages.notImage(), "x.png").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].code").value("IMAGE_INVALID"));
         upload("/api/admin/brands/999999/logo", TestImages.png(10, 10), "x.png").andExpect(status().isNotFound());
+
+        Path secondFile = file(relOf(second.get("logoUrl").asText()));
+        mvc.perform(delete(url).with(adminAuth.staff(pm)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.logoUrl").doesNotExist());
+        assertThat(secondFile).doesNotExist();
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'BRAND_LOGO_DELETE'", Long.class))
+                .isPositive();
+        mvc.perform(delete("/api/admin/brands/999999/logo").with(adminAuth.staff(pm)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void categoryImage_uploadReplaceAndDelete() throws Exception {
+        long categoryId = jdbc.queryForObject("select id from category limit 1", Long.class);
+        String url = "/api/admin/categories/" + categoryId + "/image";
+
+        JsonNode first = json.readTree(upload(url, TestImages.png(800, 600), "cat.png")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.imageUrl").value(org.hamcrest.Matchers.matchesPattern(
+                        "/media/categories/" + categoryId + "/[0-9a-f-]{36}-400\\.webp")))
+                .andReturn().getResponse().getContentAsString());
+        Path firstFile = file(relOf(first.get("imageUrl").asText()));
+        assertThat(firstFile).exists();
+        assertThat(TestImages.width(Files.readAllBytes(firstFile))).isEqualTo(400);
+
+        JsonNode second = json.readTree(upload(url, TestImages.png(800, 600), "cat2.png")
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(firstFile).doesNotExist();
+        Path secondFile = file(relOf(second.get("imageUrl").asText()));
+        assertThat(secondFile).exists();
+
+        upload(url, TestImages.notImage(), "x.png").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].code").value("IMAGE_INVALID"));
+        upload("/api/admin/categories/999999/image", TestImages.png(10, 10), "x.png").andExpect(status().isNotFound());
+
+        mvc.perform(delete(url).with(adminAuth.staff(pm)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.imageUrl").doesNotExist());
+        assertThat(secondFile).doesNotExist();
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'CATEGORY_IMAGE_UPLOAD'", Long.class))
+                .isEqualTo(2);
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action = 'CATEGORY_IMAGE_DELETE'", Long.class))
+                .isEqualTo(1);
+        mvc.perform(delete("/api/admin/categories/999999/image").with(adminAuth.staff(pm)))
+                .andExpect(status().isNotFound());
     }
 
     @Test

@@ -89,6 +89,7 @@ export interface CategoryItem {
   slug: string;
   descriptionFa?: string;
   icon?: string;
+  imageUrl?: string | null;
   parentId?: number;
   sortOrder?: number;
   seoTitle?: string | null;

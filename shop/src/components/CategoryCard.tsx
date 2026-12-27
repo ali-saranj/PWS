@@ -1,14 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { getCategoryVisual } from '@/lib/categoryVisuals';
+import { Layers } from 'lucide-react';
 
 export interface CategoryCardItem {
   id?: number | string;
   nameFa: string;
   slug: string;
-  imageUrl?: string;
+  imageUrl?: string | null;
 }
 
 export type MedallionSize = 'sm' | 'md' | 'lg';
@@ -37,22 +37,24 @@ const sizeClasses: Record<
 export interface CategoryMedallionProps {
   slug?: string;
   nameFa: string;
-  imageUrl?: string;
+  imageUrl?: string | null;
   size?: MedallionSize;
   className?: string;
 }
 
 export const CategoryMedallion: React.FC<CategoryMedallionProps> = ({
-  slug,
   nameFa,
   imageUrl,
   size = 'lg',
   className = '',
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
-  const visual = getCategoryVisual(slug);
-  const resolvedSrc = imageUrl || visual.imageSrc;
-  const FallbackIcon = visual.fallbackIcon;
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [imageUrl]);
+
+  const resolvedSrc = imageUrl || undefined;
   const dims = sizeClasses[size];
 
   return (
@@ -60,6 +62,7 @@ export const CategoryMedallion: React.FC<CategoryMedallionProps> = ({
       className={`relative shrink-0 aspect-square rounded-full overflow-hidden bg-[#F2F4F7] ring-1 ring-gray-200/90 shadow-sm flex items-center justify-center transition-all duration-300 group-hover:bg-gray-100 group-hover:ring-primary/40 group-hover:-translate-y-1 group-hover:shadow-md ${dims.circle} ${className}`}
     >
       {resolvedSrc && !imgFailed ? (
+        // eslint-disable-next-line @next/next/no-img-element
         <img
           src={resolvedSrc}
           alt={nameFa}
@@ -68,7 +71,7 @@ export const CategoryMedallion: React.FC<CategoryMedallionProps> = ({
           className={`${dims.img} object-contain drop-shadow-sm select-none pointer-events-none transition-transform duration-300 group-hover:scale-110`}
         />
       ) : (
-        <FallbackIcon
+        <Layers
           className={`${dims.icon} text-gray-500 group-hover:text-primary transition-colors duration-300`}
           aria-hidden="true"
         />

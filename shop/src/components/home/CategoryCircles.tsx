@@ -10,32 +10,24 @@ export interface CategoryItem {
   nameFa: string;
   slug: string;
   iconName?: string;
-  imageUrl?: string;
+  imageUrl?: string | null;
   color?: string;
 }
 
-export const DEFAULT_CATEGORIES: CategoryItem[] = [
-  { id: 10, nameFa: 'برگر', slug: 'berger' },
-  { id: 1, nameFa: 'خیارشور', slug: 'pickles' },
-  { id: 2, nameFa: 'ترشیجات', slug: 'pickled-vegetables' },
-  { id: 3, nameFa: 'زیتون', slug: 'olives' },
-  { id: 4, nameFa: 'رب گوجه', slug: 'tomato-paste' },
-  { id: 5, nameFa: 'پنیر', slug: 'cheese' },
-  { id: 6, nameFa: 'ذرت', slug: 'corn' },
-  { id: 7, nameFa: 'سیب‌زمینی نیمه‌آماده', slug: 'semi-prepared-potatoes' },
-  { id: 8, nameFa: 'سس و چاشنی', slug: 'sauces-condiments' },
-  { id: 9, nameFa: 'سوسیس و کالباس', slug: 'sausages-deli-meats' },
-];
-
 export interface CategoryCirclesProps {
   categories?: CategoryItem[];
+  loading?: boolean;
 }
 
 export const CategoryCircles: React.FC<CategoryCirclesProps> = ({
-  categories = DEFAULT_CATEGORIES,
+  categories = [],
+  loading = false,
 }) => {
-  const items = categories && categories.length > 0 ? categories : DEFAULT_CATEGORIES;
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  if (!loading && categories.length === 0) {
+    return null;
+  }
 
   const handleScroll = (direction: 'next' | 'prev') => {
     const el = scrollRef.current;
@@ -88,11 +80,22 @@ export const CategoryCircles: React.FC<CategoryCirclesProps> = ({
         data-testid="category-scroll-strip"
         className="flex items-start gap-4 sm:gap-6 overflow-x-auto pb-2 pt-1 -mx-1 px-1 snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {items.map((cat, idx) => (
-          <div key={cat.slug || cat.id || idx} className="shrink-0 snap-start">
-            <CategoryCard category={cat} size="lg" />
-          </div>
-        ))}
+        {loading && categories.length === 0
+          ? Array.from({ length: 6 }).map((_, idx) => (
+              <div
+                key={`skeleton-${idx}`}
+                className="shrink-0 flex flex-col items-center p-1.5 animate-pulse"
+                aria-hidden="true"
+              >
+                <div className="w-[88px] h-[88px] sm:w-[104px] sm:h-[104px] lg:w-[112px] lg:h-[112px] rounded-full bg-gray-100" />
+                <div className="mt-3 h-3.5 w-16 rounded bg-gray-100" />
+              </div>
+            ))
+          : categories.map((cat, idx) => (
+              <div key={cat.slug || cat.id || idx} className="shrink-0 snap-start">
+                <CategoryCard category={cat} size="lg" />
+              </div>
+            ))}
       </div>
     </section>
   );

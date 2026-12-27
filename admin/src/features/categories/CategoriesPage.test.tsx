@@ -7,8 +7,8 @@ import { renderRoutes } from '../../test/renderRoutes'
 import { server } from '../../test/server'
 
 const owner = { id: 1, username: 'owner', fullName: 'Main Owner', role: 'OWNER' as const }
-const cat = (id: number, parentId: number | null, nameFa: string): CategoryDto => ({
-  id, parentId, nameFa, nameEn: null, slug: `c${id}`, sortOrder: id, active: true,
+const cat = (id: number, parentId: number | null, nameFa: string, imageUrl: string | null = null): CategoryDto => ({
+  id, parentId, nameFa, nameEn: null, slug: `c${id}`, imageUrl, sortOrder: id, active: true,
 })
 const list = [cat(1, null, 'مکمل‌ها'), cat(2, 1, 'پروتئین')]
 
@@ -114,5 +114,74 @@ describe('CategoriesPage', () => {
       seoH1: 'سوسیس تازه',
       seoContentFa: 'متن معرفی',
     })
+  })
+
+  it('uploads and removes a category image from the row and rejects files over 5 MB', async () => {
+    let uploaded = false
+    let deleted = false
+    const withImage = [cat(1, null, 'مکمل‌ها', '/media/categories/1/pic.webp'), cat(2, 1, 'پروتئین')]
+    server.use(
+      http.get('/api/admin/categories', () => HttpResponse.json(withImage)),
+      http.post('/api/admin/categories/1/image', () => {
+        uploaded = true
+        return HttpResponse.json(withImage[0])
+      }),
+      http.delete('/api/admin/categories/1/image', () => {
+        deleted = true
+        return HttpResponse.json(cat(1, null, 'مکمل‌ها', null))
+      }),
+    )
+    renderRoutes('/categories', owner)
+    const input = await screen.findByTestId('category-image-input-1')
+    const big = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'big.png', { type: 'image/png' })
+    const { fireEvent, waitFor } = await import('@testing-library/react')
+    fireEvent.change(input, { target: { files: [big] } })
+    expect(await screen.findByText('The file must not exceed 5 MB.')).toBeInTheDocument()
+    expect(uploaded).toBe(false)
+
+    const valid = new File(['img'], 'ok.png', { type: 'image/png' })
+    fireEvent.change(input, { target: { files: [valid] } })
+    await waitFor(() => expect(uploaded).toBe(true))
+
+    await userEvent.click(screen.getByRole('button', { name: /Remove image: مکمل‌ها/ }))
+    await waitFor(() => expect(deleted).toBe(true))
+  })
+
+  it('uploads staged image when creating a category and deletes existing image when editing in CategoryDialog', async () => {
+    let uploadedId: string | undefined
+    let deletedId: string | undefined
+    const withImage = [cat(1, null, 'مکمل‌ها', '/media/categories/1/pic.webp')]
+    server.use(
+      http.get('/api/admin/categories', () => HttpResponse.json(withImage)),
+      http.post('/api/admin/categories', () => HttpResponse.json(cat(9, null, 'برگر'), { status: 201 })),
+      http.post('/api/admin/categories/:id/image', ({ params }) => {
+        uploadedId = String(params.id)
+        return HttpResponse.json(cat(9, null, 'برگر', '/media/categories/9/pic.webp'))
+      }),
+      http.put('/api/admin/categories/1', () => HttpResponse.json(withImage[0])),
+      http.delete('/api/admin/categories/:id/image', ({ params }) => {
+        deletedId = String(params.id)
+        return HttpResponse.json(cat(1, null, 'مکمل‌ها', null))
+      }),
+    )
+    renderRoutes('/categories', owner)
+    const { waitFor } = await import('@testing-library/react')
+
+    // Create with staged image
+    await userEvent.click(await screen.findByRole('button', { name: 'Add category' }))
+    const createDialog = await screen.findByRole('dialog')
+    await userEvent.type(within(createDialog).getByLabelText('Persian name'), 'برگر')
+    await userEvent.type(within(createDialog).getByLabelText('Slug'), 'burgers')
+    const file = new File(['png'], 'burger.png', { type: 'image/png' })
+    await userEvent.upload(within(createDialog).getByTestId('entity-image-input'), file)
+    await userEvent.click(within(createDialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(uploadedId).toBe('9'))
+
+    // Edit and remove existing image
+    await userEvent.click(await screen.findByRole('button', { name: /Edit: مکمل‌ها/ }))
+    const editDialog = await screen.findByRole('dialog')
+    await userEvent.click(within(editDialog).getByRole('button', { name: 'Remove image' }))
+    await userEvent.click(within(editDialog).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(deletedId).toBe('1'))
   })
 })

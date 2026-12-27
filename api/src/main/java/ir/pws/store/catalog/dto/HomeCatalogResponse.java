@@ -14,6 +14,7 @@ public record HomeCatalogResponse(
             String nameEn,
             String slug,
             String icon,
+            String imageUrl,
             Long parentId,
             int sortOrder
     ) {}

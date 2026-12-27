@@ -2,9 +2,10 @@ import { Button, Dialog, DialogActions, DialogContent, DialogTitle, FormControlL
 import { useRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { useSaveBrand } from '../../api/brands'
+import { useDeleteBrandLogo, useSaveBrand, useUploadBrandLogo } from '../../api/brands'
 import { ApiError } from '../../api/client'
 import type { BrandDto } from '../../api/types'
+import { EntityImageField } from '../../components/EntityImageField'
 import { ErrorAlert } from '../../components/ErrorAlert'
 import { SeoFieldsSection, type SeoFormFields } from '../../components/SeoFieldsSection'
 import { applyFieldErrors } from '../../lib/forms'
@@ -23,7 +24,12 @@ const FIELDS = ['nameFa', 'nameEn', 'slug', 'active', 'seoTitle', 'seoDescriptio
 export function BrandDialog({ brand, onClose }: { brand: BrandDto | null; onClose: () => void }) {
   const { t } = useTranslation()
   const save = useSaveBrand()
+  const uploadLogo = useUploadBrandLogo()
+  const deleteLogo = useDeleteBrandLogo()
   const [formError, setFormError] = useState<unknown>(null)
+  const [logoError, setLogoError] = useState<string | null>(null)
+  const [pendingFile, setPendingFile] = useState<File | null>(null)
+  const [removeExisting, setRemoveExisting] = useState(false)
   const slugTouched = useRef(brand != null)
 
   const { register, control, handleSubmit, setError, setValue, formState: { errors } } = useForm<FormValues>({
@@ -40,11 +46,13 @@ export function BrandDialog({ brand, onClose }: { brand: BrandDto | null; onClos
   })
 
   const maxLen = (max: number) => ({ value: max, message: t('validation.maxLength', { max }) })
+  const busy = save.isPending || uploadLogo.isPending || deleteLogo.isPending
 
   const onSubmit = handleSubmit(async (v) => {
     setFormError(null)
+    setLogoError(null)
     try {
-      await save.mutateAsync({
+      const saved = await save.mutateAsync({
         id: brand?.id,
         body: {
           nameFa: v.nameFa.trim(),
@@ -57,6 +65,11 @@ export function BrandDialog({ brand, onClose }: { brand: BrandDto | null; onClos
           seoContentFa: v.seoContentFa.trim() || null,
         },
       })
+      if (pendingFile) {
+        await uploadLogo.mutateAsync({ id: saved.id, file: pendingFile })
+      } else if (removeExisting && brand?.logoUrl) {
+        await deleteLogo.mutateAsync(saved.id)
+      }
       onClose()
     } catch (e) {
       setFormError(e instanceof ApiError ? applyFieldErrors(e, setError, FIELDS) : e)
@@ -72,6 +85,32 @@ export function BrandDialog({ brand, onClose }: { brand: BrandDto | null; onClos
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <ErrorAlert error={formError} />
+            <EntityImageField
+              label={t('brands.logo')}
+              uploadLabel={t('brands.uploadLogo')}
+              removeLabel={t('brands.removeLogo')}
+              noImageLabel={t('brands.noLogo')}
+              fallbackText={brand?.nameFa}
+              existingUrl={brand?.logoUrl ?? null}
+              pendingFile={pendingFile}
+              markedForRemoval={removeExisting}
+              variant="rounded"
+              disabled={busy}
+              error={logoError}
+              tooLargeMessage={t('brands.fileTooLarge')}
+              invalidTypeMessage={t('brands.invalidType')}
+              onValidationError={(msg) => setLogoError(msg)}
+              onSelectFile={(file) => {
+                setLogoError(null)
+                setPendingFile(file)
+                setRemoveExisting(false)
+              }}
+              onRemove={() => {
+                setLogoError(null)
+                setPendingFile(null)
+                setRemoveExisting(true)
+              }}
+            />
             <TextField
               label={t('form.nameFa')}
               {...register('nameFa', {
@@ -121,10 +160,10 @@ export function BrandDialog({ brand, onClose }: { brand: BrandDto | null; onClos
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={onClose} disabled={save.isPending}>
+          <Button onClick={onClose} disabled={busy}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit" variant="contained" disabled={save.isPending}>
+          <Button type="submit" variant="contained" disabled={busy}>
             {t('common.save')}
           </Button>
         </DialogActions>

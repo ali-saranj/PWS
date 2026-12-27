@@ -4,13 +4,14 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { CategoryCard, CategoryMedallion } from './CategoryCard';
 
 describe('CategoryCard & CategoryMedallion', () => {
-  it('renders a category card with circular photo medallion, label, and link', () => {
+  it('renders a category card with dynamic circular photo medallion, label, and link', () => {
     render(
       <CategoryCard
         category={{
           id: 9,
           nameFa: 'سوسیس و کالباس',
           slug: 'sausages-deli-meats',
+          imageUrl: '/media/categories/9/sausages-400.webp',
         }}
       />
     );
@@ -19,44 +20,27 @@ describe('CategoryCard & CategoryMedallion', () => {
     expect(link).toHaveAttribute('href', '/products?categorySlug=sausages-deli-meats');
 
     const img = screen.getByRole('img', { name: 'سوسیس و کالباس' });
-    expect(img).toHaveAttribute('src', '/images/categories/sausages-deli-meats.png?v=2');
+    expect(img).toHaveAttribute('src', '/media/categories/9/sausages-400.webp');
     expect(img.parentElement).toHaveClass('rounded-full', 'overflow-hidden', 'aspect-square');
     expect(screen.getByText('سوسیس و کالباس')).toBeInTheDocument();
   });
 
-  it('resolves legacy alias slugs and burger slug variants to their corresponding category image', () => {
-    const { rerender } = render(<CategoryMedallion slug="sausage-hotdog" nameFa="سوسیس و هات‌داگ" />);
-
-    expect(screen.getByRole('img', { name: 'سوسیس و هات‌داگ' })).toHaveAttribute(
-      'src',
-      '/images/categories/sausages-deli-meats.png?v=2'
-    );
-
-    rerender(<CategoryMedallion slug="berger" nameFa="برگر" />);
-    expect(screen.getByRole('img', { name: 'برگر' })).toHaveAttribute(
-      'src',
-      '/images/categories/burgers.png?v=2'
-    );
-
-    rerender(<CategoryMedallion slug="burgers" nameFa="برگرها" />);
-    expect(screen.getByRole('img', { name: 'برگرها' })).toHaveAttribute(
-      'src',
-      '/images/categories/burgers.png?v=2'
-    );
-  });
-
-  it('renders a fallback icon when slug has no mapped image', () => {
+  it('does not use hard-coded static images when imageUrl is absent', () => {
     const { container } = render(
-      <CategoryMedallion slug="unknown-future-category" nameFa="دسته جدید" />
+      <CategoryMedallion slug="sausages-deli-meats" nameFa="سوسیس و کالباس" />
     );
 
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(container.querySelector('svg')).toBeInTheDocument();
   });
 
-  it('falls back to icon gracefully when image fails to load', () => {
+  it('falls back to icon gracefully when dynamic image fails to load', () => {
     const { container } = render(
-      <CategoryMedallion slug="pickles" nameFa="خیارشور" />
+      <CategoryMedallion
+        slug="pickles"
+        nameFa="خیارشور"
+        imageUrl="/media/categories/1/broken.webp"
+      />
     );
 
     const img = screen.getByRole('img', { name: 'خیارشور' });

@@ -95,6 +95,22 @@ public class BrandService {
     }
 
     @Transactional
+    public BrandDto deleteLogo(long id) {
+        Brand brand = find(id);
+        String previous = brand.getLogoPath();
+        if (previous == null) {
+            return toDto(brand);
+        }
+        BrandDto before = toDto(brand);
+        brand.setLogoPath(null);
+        brands.saveAndFlush(brand);
+        MediaTransactions.deleteFilesAfterCommit(storage, List.of(previous));
+        BrandDto after = toDto(brand);
+        audit.record("BRAND_LOGO_DELETE", ENTITY, id, before, after);
+        return after;
+    }
+
+    @Transactional
     public void delete(long id) {
         Brand brand = find(id);
         assertDeletable(id);
